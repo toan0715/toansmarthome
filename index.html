@@ -438,6 +438,7 @@
       names: [...DEFAULT_NAMES],
       timers: Array(NUM_RELAYS).fill(0),
       timerTargets: Array(NUM_RELAYS).fill(false),
+      timerEnds: Array(NUM_RELAYS).fill(0),
       schedules: Array.from({ length: MAX_SCHEDULES }, (_, i) => ({
         id: i, enabled: false, relay: 0, days: 0, hour: 18, minute: 0, on: false
       }))
@@ -704,52 +705,73 @@
       }
     }
 
-    function submitTimer(target) {
+    async function submitTimer(target) {
       const idx = parseInt(document.getElementById("timerChannel").value, 10);
       const mins = parseInt(document.getElementById("timerMinutes").value, 10);
-      if (!mins || mins < 1) {
+      if (!Number.isInteger(mins) || mins < 1 || idx < 0 || idx >= NUM_RELAYS) {
         document.getElementById("timerFeedback").innerText = "Vui lòng nhập số phút >= 1";
         return;
       }
-      cloudCountdown[idx] = { endAt: Date.now() + mins * 60000, target: target === 1 };
-      stateData.timers[idx] = mins;
-      stateData.timerTargets[idx] = (target === 1);
-      document.getElementById("timerFeedback").innerText = `Đã đặt hẹn giờ ${mins} phút cho Relay ${idx + 1}!`;
-      renderHome();
-      syncTimerCancelBtn();
-    }
-
-    function cancelTimer() {
-      const idx = parseInt(document.getElementById("timerChannel").value, 10);
-      cloudCountdown[idx] = null;
-      stateData.timers[idx] = 0;
-      document.getElementById("timerFeedback").innerText = "Đã hủy hẹn giờ.";
-      renderHome();
-      syncTimerCancelBtn();
-    }
-
-    async function tickCountdowns() {
-      const now = Date.now();
-      let changed = false;
-      for (let i = 0; i < NUM_RELAYS; i++) {
-        const c = cloudCountdown[i];
-        if (c) {
-          const remMs = c.endAt - now;
-          if (remMs <= 0) {
-            cloudCountdown[i] = null;
-            stateData.timers[i] = 0;
-            stateData.relays[i] = c.target;
-            changed = true;
-          } else {
-            stateData.timers[i] = Math.ceil(remMs / 60000);
-          }
-        }
-      }
-      if (changed) {
+      const endEpoch = Math.floor(Date.now() / 1000) + mins * 60;
+      try {
+        stateData.timerEnds[idx] = endEpoch;
+        stateData.timerTargets[idx] = target === 1;
+        stateData.timers[idx] = mins;
+        const timerPayload = Array.from({ length: NUM_RELAYS }, (_, i) => ({
+          active: Number(stateData.timerEnds[i] || 0) > 0,
+          endEpoch: Number(stateData.timerEnds[i] || 0),
+          target: Boolean(stateData.timerTargets[i])
+        }));
+        const res = await fetch(`${NODE_URL}/timers.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(timerPayload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        document.getElementById("timerFeedback").innerText = `Đã gửi hẹn giờ ${mins} phút tới ESP32 cho Relay ${idx + 1}.`;
         renderHome();
         syncTimerCancelBtn();
-        await pushRelays();
+      } catch (e) {
+        document.getElementById("timerFeedback").innerText = "Không gửi được hẹn giờ lên Firebase. Hãy kiểm tra kết nối.";
       }
+    }
+
+    async function cancelTimer() {
+      const idx = parseInt(document.getElementById("timerChannel").value, 10);
+      try {
+        stateData.timerEnds[idx] = 0;
+        stateData.timerTargets[idx] = false;
+        stateData.timers[idx] = 0;
+        cloudCountdown[idx] = null;
+        const timerPayload = Array.from({ length: NUM_RELAYS }, (_, i) => ({
+          active: Number(stateData.timerEnds[i] || 0) > 0,
+          endEpoch: Number(stateData.timerEnds[i] || 0),
+          target: Boolean(stateData.timerTargets[i])
+        }));
+        const res = await fetch(`${NODE_URL}/timers.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(timerPayload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        document.getElementById("timerFeedback").innerText = "Đã gửi lệnh hủy hẹn giờ tới ESP32.";
+        renderHome();
+        syncTimerCancelBtn();
+      } catch (e) {
+        document.getElementById("timerFeedback").innerText = "Không hủy được hẹn giờ. Hãy kiểm tra kết nối.";
+      }
+    }
+
+    function tickCountdowns() {
+      const now = Math.floor(Date.now() / 1000);
+      for (let i = 0; i < NUM_RELAYS; i++) {
+        const end = Number(stateData.timerEnds[i] || 0);
+        const rem = end > now ? Math.ceil((end - now) / 60) : 0;
+        stateData.timers[i] = rem;
+        if (end > 0 && end <= now) stateData.timerEnds[i] = 0;
+      }
+      renderHome();
+      syncTimerCancelBtn();
     }
 
     // ===== LỊCH HẸN LẶP THEO TUẦN (ĐỒNG BỘ FIREBASE <-> ESP32) =====
@@ -908,6 +930,16 @@
         if (data && Array.isArray(data.names)) {
           for (let i = 0; i < NUM_RELAYS; i++) {
             if (data.names[i]) stateData.names[i] = String(data.names[i]);
+          }
+        }
+        if (data && Array.isArray(data.timers)) {
+          for (let i = 0; i < NUM_RELAYS; i++) {
+            const timer = data.timers[i] || {};
+            const active = timer.active === true && Number(timer.endEpoch) > 0;
+            stateData.timerEnds[i] = active ? Number(timer.endEpoch) : 0;
+            stateData.timerTargets[i] = Boolean(timer.target);
+            const secondsLeft = stateData.timerEnds[i] - Math.floor(Date.now() / 1000);
+            stateData.timers[i] = secondsLeft > 0 ? Math.ceil(secondsLeft / 60) : 0;
           }
         }
         if (data && Array.isArray(data.schedules)) {
