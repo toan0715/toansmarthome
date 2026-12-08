@@ -2,10 +2,23 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Toan Smart Home</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --app-max-w: 430px;
+      --grid-gap: clamp(10px, 3.1vw, 14px);
+    }
+
+    html {
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background-color: #08070d;
@@ -13,92 +26,335 @@
         radial-gradient(circle at 75% 18%, rgba(112, 82, 224, 0.28) 0%, rgba(18, 15, 32, 0) 48%),
         radial-gradient(circle at 20% 78%, rgba(88, 66, 185, 0.14) 0%, rgba(8, 7, 13, 0) 50%);
       color: #ffffff;
+      width: 100%;
       min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
       display: flex;
       justify-content: center;
-      padding-bottom: 92px;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(80px + var(--safe-bottom));
     }
-    .app { width: 100%; max-width: 440px; padding: 18px 18px 12px; }
 
+    .app {
+      width: 100%;
+      max-width: var(--app-max-w);
+      padding: clamp(10px, 3.2vw, 16px) clamp(12px, 3.8vw, 16px) 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER GIỐNG PHẦN KHOANH ĐỎ */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: clamp(10px, 2.8vw, 14px);
+      gap: 8px;
     }
-    .header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
-    .wifi-indicator { display: flex; align-items: center; gap: 8px; }
-    .wifi-led-svg { width: 38px; height: 38px; flex-shrink: 0; }
-    .wifi-led-label { font-size: 13px; font-weight: 600; line-height: 1.2; color: #22e53b; text-align: center; }
-    .wifi-indicator.offline .wifi-led-label { color: #fbbf24; }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: clamp(30px, 8.2vw, 35px);
+      height: clamp(30px, 8.2vw, 35px);
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-size: clamp(17px, 4.9vw, 20px);
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wifi-indicator {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      flex-shrink: 0;
+      padding-right: 2px;
+    }
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow:
+        0 0 6px #86efac,
+        0 0 12px #22c55e,
+        0 0 22px rgba(34, 197, 94, 0.95);
+      flex-shrink: 0;
+    }
+    .wifi-text-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .wifi-led-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      color: #22c55e;
+      white-space: nowrap;
+    }
+    .wifi-sub-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      color: #22c55e;
+      white-space: nowrap;
+    }
+    .wifi-last-seen {
+      display: none;
+    }
+    .wifi-indicator.offline .status-dot {
+      background-color: #ef4444;
+      box-shadow:
+        0 0 6px #fca5a5,
+        0 0 14px #ef4444,
+        0 0 24px rgba(239, 68, 68, 0.95);
+      animation: pulseLed 0.85s infinite ease-in-out;
+    }
+    .wifi-indicator.offline .wifi-led-label,
+    .wifi-indicator.offline .wifi-sub-label {
+      color: #ef4444;
+    }
     @keyframes pulseLed {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.92); }
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.15);
+        box-shadow:
+          0 0 7px #fca5a5,
+          0 0 14px #ef4444,
+          0 0 24px rgba(239, 68, 68, 0.95);
+      }
+      50% {
+        opacity: 0.12;
+        transform: scale(0.75);
+        box-shadow: 0 0 2px #ef4444;
+      }
     }
-    .wifi-indicator.offline .wifi-led-svg { animation: pulseLed 1.2s infinite ease-in-out; }
 
+    /* CARD THỜI TIẾT & ĐỒNG HỒ BO TRÒN GIỐNG PHẦN KHOANH ĐỎ */
     .weather-hero {
+      background: linear-gradient(155deg, rgba(34, 32, 46, 0.88) 0%, rgba(20, 19, 28, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: clamp(10px, 2.8vw, 13px) clamp(11px, 3.2vw, 14px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 22px;
-      padding: 0 2px;
+      gap: clamp(6px, 2vw, 10px);
+      margin-bottom: clamp(11px, 3vw, 15px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      min-width: 0;
     }
-    .weather-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .weather-icon-wrap { width: 64px; height: 52px; display: flex; align-items: center; justify-content: center; }
-    .weather-temp { font-size: 36px; font-weight: 600; line-height: 1.05; letter-spacing: -1px; }
-    .weather-cond { font-size: 15px; color: #d8d8e2; margin-top: 3px; }
-    .weather-divider { width: 1px; height: 58px; background: rgba(255, 255, 255, 0.22); flex-shrink: 0; }
-    .weather-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: #e4e4ec; min-width: 0; flex: 1; }
-    .meta-row { display: flex; align-items: center; gap: 6px; line-height: 1.25; }
-    .meta-icon { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .loc-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 112px; }
-    .clock-box {
+    .weather-left {
       display: flex;
       align-items: center;
+      gap: clamp(6px, 2vw, 9px);
+      min-width: 0;
+      flex-shrink: 1;
+    }
+    .weather-icon-wrap {
+      width: clamp(42px, 11.8vw, 52px);
+      height: clamp(38px, 10.5vw, 46px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .weather-icon-wrap svg {
+      width: 100%;
+      height: 100%;
+    }
+    .weather-temp-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .weather-temp {
+      font-size: clamp(21px, 6.2vw, 26px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.6px;
+      white-space: nowrap;
+    }
+    .weather-cond {
+      font-size: clamp(11px, 3vw, 12px);
+      color: #d8d8e4;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .weather-loc-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: clamp(10.5px, 2.8vw, 11.5px);
+      color: #cbd5e1;
+      margin-top: 2px;
+      min-width: 0;
+    }
+    .loc-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: clamp(56px, 16vw, 76px);
+    }
+    .weather-divider {
+      width: 1px;
+      height: clamp(42px, 12vw, 50px);
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .weather-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       gap: 5px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #f4f4fa;
+      font-size: clamp(10.5px, 2.9vw, 11.5px);
+      color: #e4e4ee;
+      min-width: 0;
+      flex: 1;
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta-icon {
+      width: 13px;
+      height: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .clock-box {
+      font-size: clamp(20px, 6vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
       flex-shrink: 0;
       padding-left: 2px;
+      white-space: nowrap;
     }
 
-    .relay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
+    .relay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
+      margin-bottom: clamp(12px, 3.2vw, 16px);
+    }
     .relay-card {
       background: linear-gradient(155deg, rgba(36, 35, 44, 0.92) 0%, rgba(23, 22, 29, 0.96) 100%);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 22px;
-      padding: 14px 15px 15px;
+      border-radius: 20px;
+      padding: clamp(10px, 2.8vw, 13px) clamp(11px, 3.2vw, 14px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 122px;
+      min-height: clamp(102px, 27.5vw, 116px);
+      min-width: 0;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    .relay-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
-    .relay-icon-box { width: 72px; height: 54px; display: flex; align-items: center; justify-content: flex-start; cursor: pointer; }
+    .relay-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .relay-icon-box {
+      width: clamp(54px, 15.5vw, 66px);
+      height: clamp(40px, 11.2vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+    .relay-icon-box svg {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+    }
 
-    .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; margin-top: 2px; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: clamp(44px, 12.2vw, 49px);
+      height: clamp(25px, 6.9vw, 28px);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background-color: #36363f; transition: 0.25s; border-radius: 34px; }
-    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: #ffffff; transition: 0.25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: calc(100% - 6px);
+      aspect-ratio: 1 / 1;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    }
     input:checked + .slider { background-color: #5b5ce6; }
-    input:checked + .slider:before { transform: translateX(22px); }
+    input:checked + .slider:before { transform: translateX(calc(100% - 2px)); }
 
-    .relay-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .relay-title { font-size: 16px; font-weight: 500; color: #f3f3f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .timer-badge { font-size: 10.5px; font-weight: 600; color: #fde047; background: rgba(250, 204, 21, 0.16); padding: 2px 6px; border-radius: 8px; flex-shrink: 0; }
+    .relay-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-width: 0;
+    }
+    .relay-title {
+      font-size: clamp(14px, 3.9vw, 15.5px);
+      font-weight: 500;
+      color: #f3f3f7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .timer-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.16);
+      padding: 2px 5px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
 
     .master-btn {
       width: 100%;
       background: linear-gradient(90deg, #4b4ce0 0%, #6162f0 50%, #5253e6 100%);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 15px 22px;
+      padding: clamp(12px, 3.4vw, 15px) clamp(16px, 4.5vw, 22px);
       color: #ffffff;
-      font-size: 16.5px;
+      font-size: clamp(14.5px, 4.1vw, 16px);
       font-weight: 500;
       display: flex;
       align-items: center;
@@ -106,7 +362,7 @@
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(84, 85, 232, 0.38);
     }
-    .master-btn-center { display: flex; align-items: center; gap: 11px; }
+    .master-btn-center { display: flex; align-items: center; gap: 10px; }
 
     .bottom-nav {
       position: fixed;
@@ -114,18 +370,54 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 440px;
-      height: 76px;
+      max-width: var(--app-max-w);
+      height: calc(64px + var(--safe-bottom));
       background: linear-gradient(180deg, #25242e 0%, #191820 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.1);
-      border-top-left-radius: 30px;
-      border-top-right-radius: 30px;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
       display: flex;
       justify-content: space-around;
-      align-items: center;
-      padding: 4px 10px 8px;
+      align-items: flex-start;
+      padding: 6px 8px calc(6px + var(--safe-bottom));
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.5);
       z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #9e9eb0;
+      font-size: clamp(10.5px, 2.9vw, 12px);
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+      min-width: 0;
+    }
+    .nav-btn svg {
+      width: clamp(20px, 5.6vw, 23px);
+      height: clamp(20px, 5.6vw, 23px);
+    }
+    .nav-btn.active { color: #818cf8; }
+    .nav-btn.active::after { content: ""; width: 24px; height: 3px; background: #818cf8; border-radius: 3px; margin-top: 1px; }
+
+    /* Màn hình nhỏ hơn (iPhone SE / Android 360px) */
+    @media (max-width: 374px) {
+      .weather-temp { font-size: 20px; }
+      .clock-box { font-size: 19px; }
+      .loc-text { max-width: 50px; }
+    }
+
+    /* Màn hình cao / tỷ lệ dài như iPhone 12 Pro (390x844) */
+    @media (min-height: 800px) and (max-width: 430px) {
+      .header { margin-bottom: 16px; }
+      .weather-hero { padding: 14px 15px; margin-bottom: 18px; }
+      .relay-grid { gap: 14px; margin-bottom: 20px; }
+      .relay-card { min-height: 122px; padding: 13px 14px; }
+      .master-btn { padding: 15px 22px; }
     }
     .nav-btn { background: none; border: none; color: #9e9eb0; font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; padding: 6px 12px; }
     .nav-btn.active { color: #818cf8; }
@@ -155,58 +447,60 @@
   <div class="app">
     <!-- TAB 1: TRANG CHỦ -->
     <div id="tab-home" class="tab-view active">
+      <!-- HEADER MỚI GIỐNG PHẦN KHOANH ĐỎ -->
       <div class="header">
-        <h1>Toan Smart Home</h1>
-        <div class="wifi-indicator" id="wifiIndicator">
-          <svg class="wifi-led-svg" id="wifiLedSvg" viewBox="0 0 44 44" fill="none">
-            <defs>
-              <radialGradient id="ledGlowGreen" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.9"/>
-                <stop offset="55%" stop-color="#22C55E" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="ledGlowWarn" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FACC15" stop-opacity="0.9"/>
-                <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <circle id="ledHalo" cx="22" cy="22" r="20" fill="url(#ledGlowGreen)"/>
-            <g id="ledRays" stroke="#22E53B" stroke-width="2" stroke-linecap="round">
-              <line x1="22" y1="3" x2="22" y2="7"/><line x1="22" y1="37" x2="22" y2="41"/>
-              <line x1="3" y1="22" x2="7" y2="22"/><line x1="37" y1="22" x2="41" y2="22"/>
-              <line x1="8.5" y1="8.5" x2="11.5" y2="11.5"/><line x1="32.5" y1="32.5" x2="35.5" y2="35.5"/>
-              <line x1="35.5" y1="8.5" x2="32.5" y2="11.5"/><line x1="11.5" y1="32.5" x2="8.5" y2="35.5"/>
-            </g>
-            <circle id="ledRing" cx="22" cy="22" r="10.5" fill="#16A34A" stroke="#86EFAC" stroke-width="1.5"/>
-            <circle cx="22" cy="22" r="4.5" fill="#FFFFFF"/>
+        <div class="brand-left">
+          <svg class="brand-logo" viewBox="0 0 44 44" fill="none">
+            <!-- Ngôi nhà màu tím xanh -->
+            <path d="M6 21L21 8.5L36 21V36C36 37.1 35.1 38 34 38H25V27H17V38H8C6.9 38 6 37.1 6 36V21Z" fill="#6366F1"/>
+            <path d="M3.5 21.5L21 7L38.5 21.5" stroke="#818CF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Sóng WiFi màu xanh ngọc góc trên phải mái nhà -->
+            <path d="M29.5 11.5C32.5 9.2 36.5 9.2 39.5 11.5" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M31.8 14.5C33.6 13.1 36.1 13.1 37.9 14.5" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="34.8" cy="17.2" r="1.4" fill="#22D3EE"/>
           </svg>
-          <div class="wifi-led-label" id="wifiLedText">Kết nối<br>WiFi</div>
+          <h1>Toan Smart Home</h1>
+        </div>
+
+        <div class="wifi-indicator offline" id="wifiIndicator">
+          <span class="status-dot" id="statusDot"></span>
+          <div class="wifi-text-stack">
+            <span class="wifi-led-label" id="wifiLedText">Mất kết nối</span>
+            <span class="wifi-sub-label" id="wifiSubText">WiFi</span>
+          </div>
+          <div class="wifi-last-seen" id="wifiLastSeenText"></div>
         </div>
       </div>
 
+      <!-- CARD THỜI TIẾT & ĐỒNG HỒ GIỐNG PHẦN KHOANH ĐỎ -->
       <div class="weather-hero">
         <div class="weather-left">
           <div class="weather-icon-wrap">
-            <svg width="62" height="52" viewBox="0 0 68 56" fill="none">
-              <circle cx="26" cy="21" r="11.5" fill="#FACC15"/>
+            <svg width="56" height="50" viewBox="0 0 68 56" fill="none">
+              <circle cx="24" cy="21" r="11.5" fill="#FACC15"/>
               <g stroke="#FACC15" stroke-width="2.4" stroke-linecap="round">
-                <line x1="26" y1="4" x2="26" y2="7.5"/><line x1="26" y1="34.5" x2="26" y2="38"/>
-                <line x1="9" y1="21" x2="12.5" y2="21"/><line x1="39.5" y1="21" x2="43" y2="21"/>
-                <line x1="14" y1="9" x2="16.5" y2="11.5"/><line x1="35.5" y1="30.5" x2="38" y2="33"/>
-                <line x1="38" y1="9" x2="35.5" y2="11.5"/><line x1="16.5" y1="30.5" x2="14" y2="33"/>
+                <line x1="24" y1="4" x2="24" y2="7.5"/><line x1="24" y1="34.5" x2="24" y2="38"/>
+                <line x1="7" y1="21" x2="10.5" y2="21"/><line x1="37.5" y1="21" x2="41" y2="21"/>
+                <line x1="12" y1="9" x2="14.5" y2="11.5"/><line x1="33.5" y1="30.5" x2="36" y2="33"/>
+                <line x1="36" y1="9" x2="33.5" y2="11.5"/><line x1="14.5" y1="30.5" x2="12" y2="33"/>
               </g>
-              <path d="M22 48h28a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 25.5 23 9.5 9.5 0 0 0 22 48z" fill="url(#cloudGrad)"/>
+              <path d="M20 48h28a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 23.5 23 9.5 9.5 0 0 0 20 48z" fill="url(#cloudGrad)"/>
               <defs>
-                <linearGradient id="cloudGrad" x1="35" y1="18" x2="35" y2="48" gradientUnits="userSpaceOnUse">
+                <linearGradient id="cloudGrad" x1="33" y1="18" x2="33" y2="48" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBD5E1"/>
                 </linearGradient>
               </defs>
             </svg>
           </div>
-          <div>
+          <div class="weather-temp-col">
             <div class="weather-temp" id="weatherTemp">28°C</div>
             <div class="weather-cond" id="weatherCond">Có mây</div>
+            <div class="weather-loc-row">
+              <svg width="11" height="13" viewBox="0 0 16 18" fill="#38BDF8">
+                <path d="M8 0.5A5.8 5.8 0 0 0 2.2 6.3c0 4.3 5.8 11.2 5.8 11.2s5.8-6.9 5.8-11.2A5.8 5.8 0 0 0 8 0.5zm0 8a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
+              </svg>
+              <span class="loc-text" id="locationText">Hà Nội</span>
+            </div>
           </div>
         </div>
 
@@ -214,39 +508,19 @@
 
         <div class="weather-meta">
           <div class="meta-row">
-            <span class="meta-icon">
-              <svg width="13" height="15" viewBox="0 0 16 18" fill="#E4E4EC">
-                <path d="M8 0.5A5.8 5.8 0 0 0 2.2 6.3c0 4.3 5.8 11.2 5.8 11.2s5.8-6.9 5.8-11.2A5.8 5.8 0 0 0 8 0.5zm0 8a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
-              </svg>
-            </span>
-            <span class="loc-text" id="locationText">Hà Nội</span>
+            <span id="dateText">Th 3, 08/12/2026</span>
           </div>
           <div class="meta-row">
             <span class="meta-icon">
-              <svg width="13" height="14" viewBox="0 0 16 16" fill="none" stroke="#E4E4EC" stroke-width="1.5">
-                <rect x="2" y="3" width="12" height="11" rx="2"/><line x1="2" y1="6.5" x2="14" y2="6.5"/>
-                <line x1="5.5" y1="1.5" x2="5.5" y2="4"/><line x1="10.5" y1="1.5" x2="10.5" y2="4"/>
-              </svg>
-            </span>
-            <span id="dateText">Th 2, 23/11/2026</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-icon">
-              <svg width="12" height="15" viewBox="0 0 14 18" fill="#E4E4EC">
+              <svg width="12" height="15" viewBox="0 0 14 18" fill="#38BDF8">
                 <path d="M7 1C7 1 1.5 7.8 1.5 12a5.5 5.5 0 0 0 11 0C12.5 7.8 7 1 7 1z"/>
               </svg>
             </span>
-            <span id="outdoorHumText">Độ ẩm: 72%</span>
+            <span id="outdoorHumText">Độ ẩm: <b>72%</b></span>
           </div>
         </div>
 
-        <div class="clock-box" title="Thời gian thực qua Internet">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E4EC" stroke-width="2">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15.5 14"></polyline>
-          </svg>
-          <span id="clockText">09:41</span>
-        </div>
+        <div class="clock-box" id="clockText" title="Thời gian thực qua Internet">08:32</div>
       </div>
 
       <div class="relay-grid" id="relayGrid"></div>
@@ -266,7 +540,7 @@
       </button>
     </div>
 
-    <!-- TAB 2: HẸN GIỜ & LỊCH TỰ ĐỘNG (Y HỆT WEB LOCAL) -->
+    <!-- TAB 2: HẸN GIỜ & LỊCH TỰ ĐỘNG -->
     <div id="tab-timer" class="tab-view">
       <div class="page-title">Hẹn giờ & Lịch tự động</div>
 
@@ -326,7 +600,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: CÀI ĐẶT HỆ THỐNG (Y HỆT WEB LOCAL) -->
+    <!-- TAB 3: CÀI ĐẶT HỆ THỐNG -->
     <div id="tab-settings" class="tab-view">
       <div class="page-title">Cài đặt hệ thống</div>
       <div class="info-box" id="netStatusBox">Đang tải thông tin kết nối...</div>
@@ -378,7 +652,7 @@
           <b>Chủ hệ thống:</b> Đỗ Văn Toàn<br>
           <b>Giao diện Cloud:</b> toan0715.github.io/toansmarthome<br>
           <b>Máy chủ đồng bộ:</b> Firebase Realtime Database (asia-southeast1)<br>
-          <b>Chế độ:</b> Đồng bộ 2 chiều thời gian thực với ESP32
+          <b>Chế độ:</b> Đồng bộ 2 chiều thời gian thực với ESP32 (Heartbeat 10s / Timeout 30s)
         </div>
       </div>
     </div>
@@ -418,6 +692,7 @@
     const NODE_URL = `${FIREBASE_DB_URL}/toansmarthome`;
     const NUM_RELAYS = 8;
     const MAX_SCHEDULES = 12;
+    const HEARTBEAT_TIMEOUT_MS = 30000; // Quá 30 giây không nhận tín hiệu -> OFFLINE
 
     const DEFAULT_NAMES = [
       "Biển LED", "Bóng điện 1",
@@ -427,7 +702,11 @@
     ];
 
     let stateData = {
-      wifiConnected: false,
+      cloudReachable: false,
+      espOnline: false,
+      lastSeenMs: 0,
+      lastHbSignature: "",
+      lastLocalSeenAt: 0,
       mode: "Cloud Firebase",
       ip: "—",
       lat: 21.0285,
@@ -438,13 +717,12 @@
       names: [...DEFAULT_NAMES],
       timers: Array(NUM_RELAYS).fill(0),
       timerTargets: Array(NUM_RELAYS).fill(false),
-      timerEnds: Array(NUM_RELAYS).fill(0),
       schedules: Array.from({ length: MAX_SCHEDULES }, (_, i) => ({
         id: i, enabled: false, relay: 0, days: 0, hour: 18, minute: 0, on: false
       }))
     };
 
-    let cloudCountdown = Array(NUM_RELAYS).fill(null); // { endAt, target }
+    let cloudCountdown = Array(NUM_RELAYS).fill(null);
     let anyDeviceOn = false;
     let isUpdating = false;
     let settingsInitialized = false;
@@ -556,7 +834,7 @@
         const data = await res.json();
         if (data && data.current) {
           document.getElementById("weatherTemp").innerText = `${Math.round(data.current.temperature_2m)}°C`;
-          document.getElementById("outdoorHumText").innerText = `Độ ẩm: ${Math.round(data.current.relative_humidity_2m)}%`;
+          document.getElementById("outdoorHumText").innerHTML = `Độ ẩm: <b>${Math.round(data.current.relative_humidity_2m)}%</b>`;
           document.getElementById("weatherCond").innerText = mapWeatherCodeVi(data.current.weather_code);
         }
       } catch (e) {}
@@ -576,32 +854,73 @@
       }
     }
 
-    function updateWifiIndicatorUI(connected) {
-      const box = document.getElementById("wifiIndicator");
-      const halo = document.getElementById("ledHalo");
-      const rays = document.getElementById("ledRays");
-      const ring = document.getElementById("ledRing");
-      const txt = document.getElementById("wifiLedText");
+    function normalizeTimestampMs(rawVal) {
+      const n = Number(rawVal);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      if (n > 1577836800 && n < 1e12) return n * 1000;
+      if (n >= 1e12) return n;
+      return 0;
+    }
 
-      if (connected) {
+    function formatTimeHHMMSS(ms) {
+      const d = new Date(ms);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+    }
+
+    function evaluateHeartbeatStatus() {
+      const now = Date.now();
+      let isOnline = false;
+      let subText = "Chưa có tín hiệu ESP32";
+
+      if (!stateData.cloudReachable) {
+        isOnline = false;
+        subText = "Điện thoại mất mạng";
+      } else if (stateData.lastSeenMs > 0) {
+        const diffMs = Math.max(0, now - stateData.lastSeenMs);
+        isOnline = diffMs <= HEARTBEAT_TIMEOUT_MS;
+        if (isOnline) {
+          const sec = Math.floor(diffMs / 1000);
+          subText = sec <= 1 ? "Cập nhật: vừa xong" : `Cập nhật: ${sec}s trước`;
+        } else {
+          subText = `Lần cuối: ${formatTimeHHMMSS(stateData.lastSeenMs)}`;
+        }
+      } else if (stateData.lastLocalSeenAt > 0) {
+        const diffMs = Math.max(0, now - stateData.lastLocalSeenAt);
+        isOnline = diffMs <= HEARTBEAT_TIMEOUT_MS;
+        if (isOnline) {
+          const sec = Math.floor(diffMs / 1000);
+          subText = sec <= 1 ? "Cập nhật: vừa xong" : `Cập nhật: ${sec}s trước`;
+        } else {
+          subText = `Lần cuối: ${formatTimeHHMMSS(stateData.lastLocalSeenAt)}`;
+        }
+      }
+
+      stateData.espOnline = isOnline;
+      updateWifiIndicatorUI(isOnline, subText);
+    }
+
+    function updateWifiIndicatorUI(online, subText) {
+      const box = document.getElementById("wifiIndicator");
+      const txt = document.getElementById("wifiLedText");
+      const subTxt = document.getElementById("wifiSubText");
+      const lastSeenEl = document.getElementById("wifiLastSeenText");
+
+      if (online) {
         box.classList.remove("offline");
-        halo.setAttribute("fill", "url(#ledGlowGreen)");
-        rays.setAttribute("stroke", "#22E53B");
-        ring.setAttribute("fill", "#16A34A");
-        ring.setAttribute("stroke", "#86EFAC");
-        txt.innerHTML = "Kết nối<br>WiFi";
+        txt.innerText = "Kết nối";
+        if (subTxt) subTxt.innerText = "WiFi";
       } else {
         box.classList.add("offline");
-        halo.setAttribute("fill", "url(#ledGlowWarn)");
-        rays.setAttribute("stroke", "#FACC15");
-        ring.setAttribute("fill", "#D97706");
-        ring.setAttribute("stroke", "#FDE047");
-        txt.innerHTML = "Đang chờ<br>Cloud";
+        txt.innerText = "Mất kết nối";
+        if (subTxt) subTxt.innerText = "WiFi";
+      }
+      if (lastSeenEl && subText) {
+        lastSeenEl.innerText = subText;
       }
     }
 
     function renderHome() {
-      updateWifiIndicatorUI(stateData.wifiConnected);
+      evaluateHeartbeatStatus();
       document.getElementById("locationText").innerText = stateData.location || "Hà Nội";
       document.getElementById("locationText").title = stateData.location || "Hà Nội";
 
@@ -705,76 +1024,55 @@
       }
     }
 
-    async function submitTimer(target) {
+    function submitTimer(target) {
       const idx = parseInt(document.getElementById("timerChannel").value, 10);
       const mins = parseInt(document.getElementById("timerMinutes").value, 10);
-      if (!Number.isInteger(mins) || mins < 1 || idx < 0 || idx >= NUM_RELAYS) {
+      if (!mins || mins < 1) {
         document.getElementById("timerFeedback").innerText = "Vui lòng nhập số phút >= 1";
         return;
       }
-      const endEpoch = Math.floor(Date.now() / 1000) + mins * 60;
-      try {
-        stateData.timerEnds[idx] = endEpoch;
-        stateData.timerTargets[idx] = target === 1;
-        stateData.timers[idx] = mins;
-        const timerPayload = Array.from({ length: NUM_RELAYS }, (_, i) => ({
-          active: Number(stateData.timerEnds[i] || 0) > 0,
-          endEpoch: Number(stateData.timerEnds[i] || 0),
-          target: Boolean(stateData.timerTargets[i])
-        }));
-        const res = await fetch(`${NODE_URL}/timers.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(timerPayload)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        document.getElementById("timerFeedback").innerText = `Đã gửi hẹn giờ ${mins} phút tới ESP32 cho Relay ${idx + 1}.`;
-        renderHome();
-        syncTimerCancelBtn();
-      } catch (e) {
-        document.getElementById("timerFeedback").innerText = "Không gửi được hẹn giờ lên Firebase. Hãy kiểm tra kết nối.";
-      }
-    }
-
-    async function cancelTimer() {
-      const idx = parseInt(document.getElementById("timerChannel").value, 10);
-      try {
-        stateData.timerEnds[idx] = 0;
-        stateData.timerTargets[idx] = false;
-        stateData.timers[idx] = 0;
-        cloudCountdown[idx] = null;
-        const timerPayload = Array.from({ length: NUM_RELAYS }, (_, i) => ({
-          active: Number(stateData.timerEnds[i] || 0) > 0,
-          endEpoch: Number(stateData.timerEnds[i] || 0),
-          target: Boolean(stateData.timerTargets[i])
-        }));
-        const res = await fetch(`${NODE_URL}/timers.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(timerPayload)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        document.getElementById("timerFeedback").innerText = "Đã gửi lệnh hủy hẹn giờ tới ESP32.";
-        renderHome();
-        syncTimerCancelBtn();
-      } catch (e) {
-        document.getElementById("timerFeedback").innerText = "Không hủy được hẹn giờ. Hãy kiểm tra kết nối.";
-      }
-    }
-
-    function tickCountdowns() {
-      const now = Math.floor(Date.now() / 1000);
-      for (let i = 0; i < NUM_RELAYS; i++) {
-        const end = Number(stateData.timerEnds[i] || 0);
-        const rem = end > now ? Math.ceil((end - now) / 60) : 0;
-        stateData.timers[i] = rem;
-        if (end > 0 && end <= now) stateData.timerEnds[i] = 0;
-      }
+      cloudCountdown[idx] = { endAt: Date.now() + mins * 60000, target: target === 1 };
+      stateData.timers[idx] = mins;
+      stateData.timerTargets[idx] = (target === 1);
+      document.getElementById("timerFeedback").innerText = `Đã đặt hẹn giờ ${mins} phút cho Relay ${idx + 1}!`;
       renderHome();
       syncTimerCancelBtn();
     }
 
-    // ===== LỊCH HẸN LẶP THEO TUẦN (ĐỒNG BỘ FIREBASE <-> ESP32) =====
+    function cancelTimer() {
+      const idx = parseInt(document.getElementById("timerChannel").value, 10);
+      cloudCountdown[idx] = null;
+      stateData.timers[idx] = 0;
+      document.getElementById("timerFeedback").innerText = "Đã hủy hẹn giờ.";
+      renderHome();
+      syncTimerCancelBtn();
+    }
+
+    async function tickCountdowns() {
+      const now = Date.now();
+      let changed = false;
+      for (let i = 0; i < NUM_RELAYS; i++) {
+        const c = cloudCountdown[i];
+        if (c) {
+          const remMs = c.endAt - now;
+          if (remMs <= 0) {
+            cloudCountdown[i] = null;
+            stateData.timers[i] = 0;
+            stateData.relays[i] = c.target;
+            changed = true;
+          } else {
+            stateData.timers[i] = Math.ceil(remMs / 60000);
+          }
+        }
+      }
+      if (changed) {
+        renderHome();
+        syncTimerCancelBtn();
+        await pushRelays();
+      }
+    }
+
+    // ===== LỊCH HẸN LẶP THEO TUẦN =====
     function renderWeeklySchedules() {
       const box = document.getElementById("weeklyScheduleList");
       const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -914,7 +1212,7 @@
       }
     }
 
-    // ===== ĐỒNG BỘ FIREBASE =====
+    // ===== ĐỒNG BỘ FIREBASE & HEARTBEAT =====
     let lastWeatherCoords = "";
     async function refreshAll() {
       if (isUpdating) return;
@@ -923,23 +1221,29 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
-        stateData.wifiConnected = true;
+        stateData.cloudReachable = true;
+
+        const rawHeartbeat =
+          (data && (data.lastSeen ?? data.heartbeat ?? data.updatedAt)) ??
+          (data && data.meta && (data.meta.lastSeen ?? data.meta.heartbeat ?? data.meta.updatedAt ?? data.meta.uptime));
+
+        const parsedMs = normalizeTimestampMs(rawHeartbeat);
+        if (parsedMs > 0) {
+          stateData.lastSeenMs = parsedMs;
+        } else if (rawHeartbeat !== undefined && rawHeartbeat !== null) {
+          const sig = String(rawHeartbeat);
+          if (sig !== stateData.lastHbSignature) {
+            stateData.lastHbSignature = sig;
+            stateData.lastLocalSeenAt = Date.now();
+          }
+        }
+
         if (data && Array.isArray(data.relays)) {
           for (let i = 0; i < NUM_RELAYS; i++) stateData.relays[i] = Boolean(data.relays[i]);
         }
         if (data && Array.isArray(data.names)) {
           for (let i = 0; i < NUM_RELAYS; i++) {
             if (data.names[i]) stateData.names[i] = String(data.names[i]);
-          }
-        }
-        if (data && Array.isArray(data.timers)) {
-          for (let i = 0; i < NUM_RELAYS; i++) {
-            const timer = data.timers[i] || {};
-            const active = timer.active === true && Number(timer.endEpoch) > 0;
-            stateData.timerEnds[i] = active ? Number(timer.endEpoch) : 0;
-            stateData.timerTargets[i] = Boolean(timer.target);
-            const secondsLeft = stateData.timerEnds[i] - Math.floor(Date.now() / 1000);
-            stateData.timers[i] = secondsLeft > 0 ? Math.ceil(secondsLeft / 60) : 0;
           }
         }
         if (data && Array.isArray(data.schedules)) {
@@ -959,10 +1263,16 @@
           stateData.location = data.meta.location || "Hà Nội";
         }
 
+        evaluateHeartbeatStatus();
+
+        const espStatusBadge = stateData.espOnline
+          ? '<span style="color:#4ade80;font-weight:600;">ONLINE</span>'
+          : '<span style="color:#f87171;font-weight:600;">OFFLINE</span>';
+
         document.getElementById("netStatusBox").innerHTML =
-          `<b>Chế độ:</b> ${escapeHtml(stateData.mode)} &nbsp;|&nbsp; <b>IP:</b> ${escapeHtml(stateData.ip)}<br>` +
-          `<b>Tọa độ:</b> ${stateData.lat.toFixed(4)}, ${stateData.lon.toFixed(4)}<br>` +
-          `<b>WiFi đã lưu:</b> ${escapeHtml(stateData.ssid || "(chưa cài đặt)")}`;
+          `<b>Trạng thái ESP32:</b> ${espStatusBadge} &nbsp;|&nbsp; <b>Chế độ:</b> ${escapeHtml(stateData.mode)}<br>` +
+          `<b>IP:</b> ${escapeHtml(stateData.ip)} &nbsp;|&nbsp; <b>WiFi:</b> ${escapeHtml(stateData.ssid || "(chưa cài đặt)")}<br>` +
+          `<b>Tọa độ:</b> ${stateData.lat.toFixed(4)}, ${stateData.lon.toFixed(4)}`;
 
         const coordKey = `${stateData.lat.toFixed(2)},${stateData.lon.toFixed(2)}`;
         if (coordKey !== lastWeatherCoords) {
@@ -973,8 +1283,8 @@
         renderHome();
         syncTimerCancelBtn();
       } catch (e) {
-        stateData.wifiConnected = false;
-        renderHome();
+        stateData.cloudReachable = false;
+        evaluateHeartbeatStatus();
       }
     }
 
@@ -983,9 +1293,13 @@
     renderHome();
     refreshAll();
 
-    setInterval(updateClockAndDate, 1000);
+    setInterval(() => {
+      updateClockAndDate();
+      evaluateHeartbeatStatus();
+    }, 1000);
+
     setInterval(tickCountdowns, 1000);
-    setInterval(refreshAll, 1800);
+    setInterval(refreshAll, 2000);
   </script>
 </body>
 </html>
