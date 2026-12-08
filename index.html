@@ -737,8 +737,8 @@
     const NODE_URL = `${FIREBASE_DB_URL}/toansmarthome`;
     const NUM_RELAYS = 8;
     const MAX_SCHEDULES = 12;
-    const HEARTBEAT_TIMEOUT_MS = 90000; // Chịu trễ mạng/Firebase tới 90s trước khi báo mất kết nối
-    const MAX_CONSECUTIVE_ERRORS = 4;
+    const HEARTBEAT_TIMEOUT_MS = 25000; // Heartbeat mỗi 10s -> quá 25s không có nhịp sống mới coi như mất kết nối
+    const MAX_CONSECUTIVE_ERRORS = 3;
 
     const DEFAULT_NAMES = [
       "Biển LED", "Bóng điện 1",
@@ -924,10 +924,15 @@
         stateData.lastHeartbeatReceivedAt > 0 &&
         (now - stateData.lastHeartbeatReceivedAt) <= HEARTBEAT_TIMEOUT_MS;
 
+      const epochFresh =
+        stateData.lastSeenMs > 0 &&
+        Math.abs(now - stateData.lastSeenMs) < 900000 &&
+        (now - stateData.lastSeenMs) <= HEARTBEAT_TIMEOUT_MS;
+
       if (!stateData.cloudReachable && stateData.consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
         isOnline = false;
         subText = "Điện thoại mất mạng";
-      } else if (recentlyHeardFromEsp) {
+      } else if (recentlyHeardFromEsp && (stateData.lastSeenMs === 0 || Math.abs(now - stateData.lastSeenMs) >= 900000 || epochFresh)) {
         const diffMs = Math.max(0, now - stateData.lastHeartbeatReceivedAt);
         const sec = Math.floor(diffMs / 1000);
         isOnline = true;
@@ -1282,15 +1287,8 @@
         stateData.consecutiveErrors = 0;
 
         const rawHeartbeat =
-          (data && (data.lastSeen ?? data.heartbeat ?? data.updatedAt ?? data.online)) ??
-          (data && data.meta && (data.meta.lastSeen ?? data.meta.heartbeat ?? data.meta.updatedAt ?? data.meta.uptime ?? data.meta.online));
-
-        const payloadSignature = JSON.stringify({
-          hb: rawHeartbeat ?? null,
-          relays: data && data.relays ? data.relays : null,
-          ip: data && data.meta ? data.meta.ip : null,
-          rssi: data && data.meta ? data.meta.rssi : null
-        });
+          (data && (data.lastSeen ?? data.heartbeat ?? data.updatedAt)) ??
+          (data && data.meta && (data.meta.lastSeen ?? data.meta.heartbeat ?? data.meta.updatedAt));
 
         const parsedMs = normalizeTimestampMs(rawHeartbeat);
         if (parsedMs > 0) {
@@ -1304,14 +1302,10 @@
             stateData.lastLocalSeenAt = Date.now();
             stateData.lastHeartbeatReceivedAt = Date.now();
           } else if (stateData.lastHeartbeatReceivedAt === 0 && parsedMs > 0) {
-            // Chỉ dùng parsedMs nếu đồng hồ điện thoại không bị chạy nhanh hơn mốc này quá 15 phút
             if (Math.abs(Date.now() - parsedMs) < 900000) {
               stateData.lastHeartbeatReceivedAt = parsedMs;
             }
           }
-        } else if (payloadSignature !== stateData.lastHbSignature) {
-          stateData.lastHbSignature = payloadSignature;
-          stateData.lastHeartbeatReceivedAt = Date.now();
         }
 
         if (data && Array.isArray(data.relays)) {
