@@ -76,70 +76,100 @@
       flex-direction: row;
       align-items: center;
       justify-content: flex-end;
-      gap: 9px;
+      gap: 7px;
       flex-shrink: 0;
-      padding-right: 2px;
+      padding-right: 1px;
     }
-    .status-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background-color: #22c55e;
-      box-shadow:
-        0 0 6px #86efac,
-        0 0 12px #22c55e,
-        0 0 22px rgba(34, 197, 94, 0.95);
+    .beacon-icon {
+      width: clamp(32px, 8.8vw, 38px);
+      height: clamp(32px, 8.8vw, 38px);
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 7px rgba(34, 197, 94, 0.55));
+    }
+    .beacon-icon svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .beacon-rays {
+      transform-origin: 24px 24px;
+      animation: beaconSpinPulse 2.4s ease-in-out infinite;
+    }
+    .beacon-core-ring {
+      fill: rgba(34, 197, 94, 0.24);
+      stroke: #22c55e;
+      stroke-width: 3.4;
+    }
+    .beacon-center-dot {
+      fill: #ffffff;
+    }
+    .beacon-ray-line {
+      stroke: #22c55e;
+      stroke-width: 2.8;
+      stroke-linecap: round;
     }
     .wifi-text-stack {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      line-height: 1.15;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 1.08;
     }
     .wifi-led-label {
-      font-size: 13px;
+      font-size: clamp(12.5px, 3.55vw, 14px);
       font-weight: 700;
-      letter-spacing: 0.1px;
+      letter-spacing: -0.1px;
       color: #22c55e;
       white-space: nowrap;
     }
     .wifi-sub-label {
-      font-size: 13px;
+      font-size: clamp(12.5px, 3.55vw, 14px);
       font-weight: 700;
-      letter-spacing: 0.1px;
+      letter-spacing: -0.1px;
       color: #22c55e;
       white-space: nowrap;
     }
     .wifi-last-seen {
       display: none;
     }
-    .wifi-indicator.offline .status-dot {
-      background-color: #ef4444;
-      box-shadow:
-        0 0 6px #fca5a5,
-        0 0 14px #ef4444,
-        0 0 24px rgba(239, 68, 68, 0.95);
+    .wifi-indicator.offline .beacon-icon {
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.65));
+    }
+    .wifi-indicator.offline .beacon-core-ring {
+      fill: rgba(239, 68, 68, 0.22);
+      stroke: #ef4444;
+    }
+    .wifi-indicator.offline .beacon-ray-line {
+      stroke: #ef4444;
+    }
+    .wifi-indicator.offline .beacon-rays {
       animation: pulseLed 0.85s infinite ease-in-out;
     }
     .wifi-indicator.offline .wifi-led-label,
     .wifi-indicator.offline .wifi-sub-label {
       color: #ef4444;
     }
+    @keyframes beaconSpinPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.68;
+        transform: scale(0.94);
+      }
+    }
     @keyframes pulseLed {
       0%, 100% {
         opacity: 1;
-        transform: scale(1.15);
-        box-shadow:
-          0 0 7px #fca5a5,
-          0 0 14px #ef4444,
-          0 0 24px rgba(239, 68, 68, 0.95);
+        transform: scale(1.08);
       }
       50% {
-        opacity: 0.12;
-        transform: scale(0.75);
-        box-shadow: 0 0 2px #ef4444;
+        opacity: 0.2;
+        transform: scale(0.86);
       }
     }
 
@@ -463,7 +493,22 @@
         </div>
 
         <div class="wifi-indicator offline" id="wifiIndicator">
-          <span class="status-dot" id="statusDot"></span>
+          <span class="beacon-icon" id="statusDot">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="beacon-rays">
+                <line class="beacon-ray-line" x1="24" y1="4.5" x2="24" y2="9.5"/>
+                <line class="beacon-ray-line" x1="24" y1="38.5" x2="24" y2="43.5"/>
+                <line class="beacon-ray-line" x1="4.5" y1="24" x2="9.5" y2="24"/>
+                <line class="beacon-ray-line" x1="38.5" y1="24" x2="43.5" y2="24"/>
+                <line class="beacon-ray-line" x1="10.2" y1="10.2" x2="13.8" y2="13.8"/>
+                <line class="beacon-ray-line" x1="34.2" y1="34.2" x2="37.8" y2="37.8"/>
+                <line class="beacon-ray-line" x1="37.8" y1="10.2" x2="34.2" y2="13.8"/>
+                <line class="beacon-ray-line" x1="13.8" y1="34.2" x2="10.2" y2="37.8"/>
+              </g>
+              <circle class="beacon-core-ring" cx="24" cy="24" r="9.5"/>
+              <circle class="beacon-center-dot" cx="24" cy="24" r="4.2"/>
+            </svg>
+          </span>
           <div class="wifi-text-stack">
             <span class="wifi-led-label" id="wifiLedText">Mất kết nối</span>
             <span class="wifi-sub-label" id="wifiSubText">WiFi</span>
@@ -692,7 +737,8 @@
     const NODE_URL = `${FIREBASE_DB_URL}/toansmarthome`;
     const NUM_RELAYS = 8;
     const MAX_SCHEDULES = 12;
-    const HEARTBEAT_TIMEOUT_MS = 30000; // Quá 30 giây không nhận tín hiệu -> OFFLINE
+    const HEARTBEAT_TIMEOUT_MS = 90000; // Chịu trễ mạng/Firebase tới 90s trước khi báo mất kết nối
+    const MAX_CONSECUTIVE_ERRORS = 4;
 
     const DEFAULT_NAMES = [
       "Biển LED", "Bóng điện 1",
@@ -707,6 +753,8 @@
       lastSeenMs: 0,
       lastHbSignature: "",
       lastLocalSeenAt: 0,
+      lastHeartbeatReceivedAt: 0,
+      consecutiveErrors: 0,
       mode: "Cloud Firebase",
       ip: "—",
       lat: 21.0285,
@@ -872,9 +920,18 @@
       let isOnline = false;
       let subText = "Chưa có tín hiệu ESP32";
 
-      if (!stateData.cloudReachable) {
+      const recentlyHeardFromEsp =
+        stateData.lastHeartbeatReceivedAt > 0 &&
+        (now - stateData.lastHeartbeatReceivedAt) <= HEARTBEAT_TIMEOUT_MS;
+
+      if (!stateData.cloudReachable && stateData.consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
         isOnline = false;
         subText = "Điện thoại mất mạng";
+      } else if (recentlyHeardFromEsp) {
+        const diffMs = Math.max(0, now - stateData.lastHeartbeatReceivedAt);
+        const sec = Math.floor(diffMs / 1000);
+        isOnline = true;
+        subText = sec <= 1 ? "Cập nhật: vừa xong" : `Cập nhật: ${sec}s trước`;
       } else if (stateData.lastSeenMs > 0) {
         const diffMs = Math.max(0, now - stateData.lastSeenMs);
         isOnline = diffMs <= HEARTBEAT_TIMEOUT_MS;
@@ -1222,20 +1279,39 @@
         const data = await res.json();
 
         stateData.cloudReachable = true;
+        stateData.consecutiveErrors = 0;
 
         const rawHeartbeat =
-          (data && (data.lastSeen ?? data.heartbeat ?? data.updatedAt)) ??
-          (data && data.meta && (data.meta.lastSeen ?? data.meta.heartbeat ?? data.meta.updatedAt ?? data.meta.uptime));
+          (data && (data.lastSeen ?? data.heartbeat ?? data.updatedAt ?? data.online)) ??
+          (data && data.meta && (data.meta.lastSeen ?? data.meta.heartbeat ?? data.meta.updatedAt ?? data.meta.uptime ?? data.meta.online));
+
+        const payloadSignature = JSON.stringify({
+          hb: rawHeartbeat ?? null,
+          relays: data && data.relays ? data.relays : null,
+          ip: data && data.meta ? data.meta.ip : null,
+          rssi: data && data.meta ? data.meta.rssi : null
+        });
 
         const parsedMs = normalizeTimestampMs(rawHeartbeat);
         if (parsedMs > 0) {
           stateData.lastSeenMs = parsedMs;
-        } else if (rawHeartbeat !== undefined && rawHeartbeat !== null) {
+        }
+
+        if (rawHeartbeat !== undefined && rawHeartbeat !== null) {
           const sig = String(rawHeartbeat);
           if (sig !== stateData.lastHbSignature) {
             stateData.lastHbSignature = sig;
             stateData.lastLocalSeenAt = Date.now();
+            stateData.lastHeartbeatReceivedAt = Date.now();
+          } else if (stateData.lastHeartbeatReceivedAt === 0 && parsedMs > 0) {
+            // Chỉ dùng parsedMs nếu đồng hồ điện thoại không bị chạy nhanh hơn mốc này quá 15 phút
+            if (Math.abs(Date.now() - parsedMs) < 900000) {
+              stateData.lastHeartbeatReceivedAt = parsedMs;
+            }
           }
+        } else if (payloadSignature !== stateData.lastHbSignature) {
+          stateData.lastHbSignature = payloadSignature;
+          stateData.lastHeartbeatReceivedAt = Date.now();
         }
 
         if (data && Array.isArray(data.relays)) {
@@ -1283,7 +1359,10 @@
         renderHome();
         syncTimerCancelBtn();
       } catch (e) {
-        stateData.cloudReachable = false;
+        stateData.consecutiveErrors = (stateData.consecutiveErrors || 0) + 1;
+        if (stateData.consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+          stateData.cloudReachable = false;
+        }
         evaluateHeartbeatStatus();
       }
     }
@@ -1300,6 +1379,12 @@
 
     setInterval(tickCountdowns, 1000);
     setInterval(refreshAll, 2000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        stateData.consecutiveErrors = 0;
+        refreshAll();
+      }
+    });
   </script>
 </body>
 </html>
