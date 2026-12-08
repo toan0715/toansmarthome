@@ -44,7 +44,6 @@
       flex-direction: column;
     }
 
-    /* HEADER GIỐNG PHẦN KHOANH ĐỎ */
     .header {
       display: flex;
       justify-content: space-between;
@@ -173,7 +172,6 @@
       }
     }
 
-    /* CARD THỜI TIẾT & ĐỒNG HỒ BO TRÒN GIỐNG PHẦN KHOANH ĐỎ */
     .weather-hero {
       background: linear-gradient(155deg, rgba(34, 32, 46, 0.88) 0%, rgba(20, 19, 28, 0.94) 100%);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -434,14 +432,12 @@
     .nav-btn.active { color: #818cf8; }
     .nav-btn.active::after { content: ""; width: 24px; height: 3px; background: #818cf8; border-radius: 3px; margin-top: 1px; }
 
-    /* Màn hình nhỏ hơn (iPhone SE / Android 360px) */
     @media (max-width: 374px) {
       .weather-temp { font-size: 20px; }
       .clock-box { font-size: 19px; }
       .loc-text { max-width: 50px; }
     }
 
-    /* Màn hình cao / tỷ lệ dài như iPhone 12 Pro (390x844) */
     @media (min-height: 800px) and (max-width: 430px) {
       .header { margin-bottom: 16px; }
       .weather-hero { padding: 14px 15px; margin-bottom: 18px; }
@@ -449,9 +445,6 @@
       .relay-card { min-height: 122px; padding: 13px 14px; }
       .master-btn { padding: 15px 22px; }
     }
-    .nav-btn { background: none; border: none; color: #9e9eb0; font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; padding: 6px 12px; }
-    .nav-btn.active { color: #818cf8; }
-    .nav-btn.active::after { content: ""; width: 28px; height: 3px; background: #818cf8; border-radius: 3px; margin-top: 1px; }
 
     .tab-view { display: none; }
     .tab-view.active { display: block; }
@@ -475,16 +468,12 @@
 </head>
 <body>
   <div class="app">
-    <!-- TAB 1: TRANG CHỦ -->
     <div id="tab-home" class="tab-view active">
-      <!-- HEADER MỚI GIỐNG PHẦN KHOANH ĐỎ -->
       <div class="header">
         <div class="brand-left">
           <svg class="brand-logo" viewBox="0 0 44 44" fill="none">
-            <!-- Ngôi nhà màu tím xanh -->
             <path d="M6 21L21 8.5L36 21V36C36 37.1 35.1 38 34 38H25V27H17V38H8C6.9 38 6 37.1 6 36V21Z" fill="#6366F1"/>
             <path d="M3.5 21.5L21 7L38.5 21.5" stroke="#818CF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Sóng WiFi màu xanh ngọc góc trên phải mái nhà -->
             <path d="M29.5 11.5C32.5 9.2 36.5 9.2 39.5 11.5" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M31.8 14.5C33.6 13.1 36.1 13.1 37.9 14.5" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
             <circle cx="34.8" cy="17.2" r="1.4" fill="#22D3EE"/>
@@ -517,7 +506,6 @@
         </div>
       </div>
 
-      <!-- CARD THỜI TIẾT & ĐỒNG HỒ GIỐNG PHẦN KHOANH ĐỎ -->
       <div class="weather-hero">
         <div class="weather-left">
           <div class="weather-icon-wrap">
@@ -585,7 +573,6 @@
       </button>
     </div>
 
-    <!-- TAB 2: HẸN GIỜ & LỊCH TỰ ĐỘNG -->
     <div id="tab-timer" class="tab-view">
       <div class="page-title">Hẹn giờ & Lịch tự động</div>
 
@@ -645,7 +632,6 @@
       </div>
     </div>
 
-    <!-- TAB 3: CÀI ĐẶT HỆ THỐNG -->
     <div id="tab-settings" class="tab-view">
       <div class="page-title">Cài đặt hệ thống</div>
       <div class="info-box" id="netStatusBox">Đang tải thông tin kết nối...</div>
@@ -688,7 +674,6 @@
       </div>
     </div>
 
-    <!-- TAB 4: CÁ NHÂN -->
     <div id="tab-profile" class="tab-view">
       <div class="page-title">Thông tin cá nhân</div>
       <div class="panel-card">
@@ -697,7 +682,7 @@
           <b>Chủ hệ thống:</b> Đỗ Văn Toàn<br>
           <b>Giao diện Cloud:</b> toan0715.github.io/toansmarthome<br>
           <b>Máy chủ đồng bộ:</b> Firebase Realtime Database (asia-southeast1)<br>
-          <b>Chế độ:</b> Đồng bộ 2 chiều thời gian thực với ESP32 (Heartbeat 10s / Timeout 30s)
+          <b>Chế độ:</b> Đồng bộ 2 chiều thời gian thực với ESP32 (Heartbeat 10s / Timeout 25s)
         </div>
       </div>
     </div>
@@ -737,7 +722,7 @@
     const NODE_URL = `${FIREBASE_DB_URL}/toansmarthome`;
     const NUM_RELAYS = 8;
     const MAX_SCHEDULES = 12;
-    const HEARTBEAT_TIMEOUT_MS = 25000; // Heartbeat mỗi 10s -> quá 25s không có nhịp sống mới coi như mất kết nối
+    const HEARTBEAT_TIMEOUT_MS = 25000;
     const MAX_CONSECUTIVE_ERRORS = 3;
 
     const DEFAULT_NAMES = [
@@ -765,6 +750,7 @@
       names: [...DEFAULT_NAMES],
       timers: Array(NUM_RELAYS).fill(0),
       timerTargets: Array(NUM_RELAYS).fill(false),
+      timerEndEpochs: Array(NUM_RELAYS).fill(0),
       schedules: Array.from({ length: MAX_SCHEDULES }, (_, i) => ({
         id: i, enabled: false, relay: 0, days: 0, hour: 18, minute: 0, on: false
       }))
@@ -1030,13 +1016,35 @@
       }
     }
 
+    function buildTimersPayload() {
+      return Array.from({ length: NUM_RELAYS }, (_, i) => ({
+        endEpoch: Number(stateData.timerEndEpochs[i] || 0),
+        on: Boolean(stateData.timerTargets[i])
+      }));
+    }
+
+    async function pushTimersToCloud() {
+      isUpdating = true;
+      try {
+        await fetch(`${NODE_URL}/timers.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildTimersPayload())
+        });
+      } finally {
+        setTimeout(() => { isUpdating = false; }, 600);
+      }
+    }
+
     async function toggleRelay(idx) {
       cloudCountdown[idx] = null;
       stateData.timers[idx] = 0;
+      stateData.timerEndEpochs[idx] = 0;
       stateData.relays[idx] = !stateData.relays[idx];
       renderHome();
       syncTimerCancelBtn();
       await pushRelays();
+      await pushTimersToCloud();
     }
 
     async function toggleAllDevices() {
@@ -1044,14 +1052,16 @@
       for (let i = 0; i < NUM_RELAYS; i++) {
         cloudCountdown[i] = null;
         stateData.timers[i] = 0;
+        stateData.timerEndEpochs[i] = 0;
         stateData.relays[i] = nextState;
       }
       renderHome();
       syncTimerCancelBtn();
       await pushRelays();
+      await pushTimersToCloud();
     }
 
-    // ===== HẸN GIỜ ĐẾM NGƯỢC =====
+    // ===== HẸN GIỜ ĐẾM NGƯỢC ĐỒNG BỘ FIREBASE =====
     function populateTimerChannels() {
       const sel1 = document.getElementById("timerChannel");
       const sel2 = document.getElementById("scheduleRelay");
@@ -1086,28 +1096,53 @@
       }
     }
 
-    function submitTimer(target) {
+    async function submitTimer(target) {
       const idx = parseInt(document.getElementById("timerChannel").value, 10);
       const mins = parseInt(document.getElementById("timerMinutes").value, 10);
       if (!mins || mins < 1) {
         document.getElementById("timerFeedback").innerText = "Vui lòng nhập số phút >= 1";
         return;
       }
-      cloudCountdown[idx] = { endAt: Date.now() + mins * 60000, target: target === 1 };
+      const nowMs = Date.now();
+      const endEpoch = Math.floor((nowMs + mins * 60000) / 1000);
+      cloudCountdown[idx] = { endAt: nowMs + mins * 60000, target: target === 1 };
+      stateData.timerEndEpochs[idx] = endEpoch;
       stateData.timers[idx] = mins;
       stateData.timerTargets[idx] = (target === 1);
-      document.getElementById("timerFeedback").innerText = `Đã đặt hẹn giờ ${mins} phút cho Relay ${idx + 1}!`;
       renderHome();
       syncTimerCancelBtn();
+      await pushTimersToCloud();
+      document.getElementById("timerFeedback").innerText = `Đã đặt hẹn giờ ${mins} phút cho Relay ${idx + 1}!`;
     }
 
-    function cancelTimer() {
+    async function cancelTimer() {
       const idx = parseInt(document.getElementById("timerChannel").value, 10);
       cloudCountdown[idx] = null;
+      stateData.timerEndEpochs[idx] = 0;
       stateData.timers[idx] = 0;
-      document.getElementById("timerFeedback").innerText = "Đã hủy hẹn giờ.";
       renderHome();
       syncTimerCancelBtn();
+      await pushTimersToCloud();
+      document.getElementById("timerFeedback").innerText = "Đã hủy hẹn giờ.";
+    }
+
+    function syncCountdownFromEpochs() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      for (let i = 0; i < NUM_RELAYS; i++) {
+        const endEp = Number(stateData.timerEndEpochs[i] || 0);
+        if (endEp > 0) {
+          const remSec = endEp - nowSec;
+          if (remSec > 0) {
+            stateData.timers[i] = Math.ceil(remSec / 60);
+            cloudCountdown[i] = { endAt: endEp * 1000, target: Boolean(stateData.timerTargets[i]) };
+          } else {
+            stateData.timers[i] = 0;
+            cloudCountdown[i] = null;
+          }
+        } else if (!cloudCountdown[i]) {
+          stateData.timers[i] = 0;
+        }
+      }
     }
 
     async function tickCountdowns() {
@@ -1119,6 +1154,7 @@
           const remMs = c.endAt - now;
           if (remMs <= 0) {
             cloudCountdown[i] = null;
+            stateData.timerEndEpochs[i] = 0;
             stateData.timers[i] = 0;
             stateData.relays[i] = c.target;
             changed = true;
@@ -1131,10 +1167,13 @@
         renderHome();
         syncTimerCancelBtn();
         await pushRelays();
+        await pushTimersToCloud();
+      } else {
+        renderHome();
+        syncTimerCancelBtn();
       }
     }
 
-    // ===== LỊCH HẸN LẶP THEO TUẦN =====
     function renderWeeklySchedules() {
       const box = document.getElementById("weeklyScheduleList");
       const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -1202,7 +1241,6 @@
       }
     }
 
-    // ===== CÀI ĐẶT HỆ THỐNG =====
     function populateSettingsFields() {
       if (!settingsInitialized) {
         document.getElementById("ssidField").value = stateData.ssid || "";
@@ -1274,7 +1312,6 @@
       }
     }
 
-    // ===== ĐỒNG BỘ FIREBASE & HEARTBEAT =====
     let lastWeatherCoords = "";
     async function refreshAll() {
       if (isUpdating) return;
@@ -1310,6 +1347,16 @@
 
         if (data && Array.isArray(data.relays)) {
           for (let i = 0; i < NUM_RELAYS; i++) stateData.relays[i] = Boolean(data.relays[i]);
+        }
+        if (data && Array.isArray(data.timers)) {
+          for (let i = 0; i < NUM_RELAYS; i++) {
+            const item = data.timers[i];
+            if (item && typeof item === "object") {
+              stateData.timerEndEpochs[i] = Number(item.endEpoch || 0);
+              stateData.timerTargets[i] = Boolean(item.on);
+            }
+          }
+          syncCountdownFromEpochs();
         }
         if (data && Array.isArray(data.names)) {
           for (let i = 0; i < NUM_RELAYS; i++) {
