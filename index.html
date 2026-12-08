@@ -181,7 +181,7 @@
             <circle id="ledRing" cx="22" cy="22" r="10.5" fill="#D97706" stroke="#FDE047" stroke-width="1.5"/>
             <circle cx="22" cy="22" r="4.5" fill="#FFFFFF"/>
           </svg>
-          <div class="wifi-led-label" id="wifiLedText">Đang tải<br>Cloud</div>
+          <div class="wifi-led-label" id="wifiLedText">Ngoại<br>tuyến</div>
         </div>
       </div>
 
@@ -408,8 +408,9 @@
     let settingsRendered = false;
     let timerSelectInitialized = false;
 
-    let prevHeartbeatToken = null;
-    let lastHeartbeatChangeMs = Date.now();
+    let lastSeenSnapshot = null;
+    let lastHeartbeatSnapshot = null;
+    let lastFreshDataAtMs = 0;
 
     function getDeviceSvg(idx, isOn) {
       switch (idx) {
@@ -529,7 +530,7 @@
         rays.setAttribute("stroke", "#22E53B");
         ring.setAttribute("fill", "#16A34A");
         ring.setAttribute("stroke", "#86EFAC");
-        txt.innerHTML = "Online<br>Cloud";
+        txt.innerHTML = "Kết nối<br>WiFi";
       } else {
         box.classList.add("offline");
         halo.setAttribute("fill", "url(#ledGlowWarn)");
@@ -547,24 +548,25 @@
       const nowMs = Date.now();
       const nowSec = Math.floor(nowMs / 1000);
       const lastSeen = Number(metaCache.lastSeen ?? 0);
-      const hbMillis = Number(metaCache.heartbeat ?? 0);
-      const token = `${lastSeen}|${hbMillis}|${metaCache.online ? 1 : 0}`;
+      const hbVal = Number(metaCache.heartbeat ?? 0);
 
-      if (token !== prevHeartbeatToken) {
-        prevHeartbeatToken = token;
-        lastHeartbeatChangeMs = nowMs;
+      if (lastSeen !== lastSeenSnapshot || hbVal !== lastHeartbeatSnapshot) {
+        lastSeenSnapshot = lastSeen;
+        lastHeartbeatSnapshot = hbVal;
+        lastFreshDataAtMs = nowMs;
+      }
+
+      if (lastFreshDataAtMs === 0) return false;
+
+      if ((nowMs - lastFreshDataAtMs) > 25000) {
+        return false;
       }
 
       if (lastSeen >= 1700000000) {
-        const diffSec = Math.abs(nowSec - lastSeen);
-        return diffSec <= 120 || (nowMs - lastHeartbeatChangeMs) <= 45000;
+        return Math.abs(nowSec - lastSeen) <= 60;
       }
 
-      if (metaCache.online === true) {
-        return (nowMs - lastHeartbeatChangeMs) <= 45000;
-      }
-
-      return false;
+      return metaCache.online === true;
     }
 
     function getRemainingMinutes(idx) {
