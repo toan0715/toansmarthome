@@ -408,6 +408,9 @@
     let settingsRendered = false;
     let timerSelectInitialized = false;
 
+    let prevHeartbeatToken = null;
+    let lastHeartbeatChangeMs = Date.now();
+
     function getDeviceSvg(idx, isOn) {
       switch (idx) {
         case 0:
@@ -537,6 +540,33 @@
       }
     }
 
+    function computeDeviceOnline() {
+      if (!metaCache || typeof metaCache !== "object") return false;
+      if (metaCache.online === false) return false;
+
+      const nowMs = Date.now();
+      const nowSec = Math.floor(nowMs / 1000);
+      const lastSeen = Number(metaCache.lastSeen ?? 0);
+      const hbMillis = Number(metaCache.heartbeat ?? 0);
+      const token = `${lastSeen}|${hbMillis}|${metaCache.online ? 1 : 0}`;
+
+      if (token !== prevHeartbeatToken) {
+        prevHeartbeatToken = token;
+        lastHeartbeatChangeMs = nowMs;
+      }
+
+      if (lastSeen >= 1700000000) {
+        const diffSec = Math.abs(nowSec - lastSeen);
+        return diffSec <= 120 || (nowMs - lastHeartbeatChangeMs) <= 45000;
+      }
+
+      if (metaCache.online === true) {
+        return (nowMs - lastHeartbeatChangeMs) <= 45000;
+      }
+
+      return false;
+    }
+
     function getRemainingMinutes(idx) {
       const t = timersRaw[idx];
       if (!t || !t.endEpoch) return 0;
@@ -546,9 +576,7 @@
     }
 
     function renderHome() {
-      const nowSec = Math.floor(Date.now() / 1000);
-      const lastSeen = Number(metaCache.lastSeen || 0);
-      const isOnline = Boolean(metaCache.online) && (lastSeen === 0 || Math.abs(nowSec - lastSeen) < 60);
+      const isOnline = computeDeviceOnline();
       updateDeviceStatusUI(isOnline);
 
       if (metaCache.location) {
@@ -690,17 +718,28 @@
         if (Array.isArray(data.schedules)) {
           schedulesCache = normalizeSchedules(data.schedules);
         }
+
+        const prevLat = metaCache.lat;
+        const prevLon = metaCache.lon;
         if (data.meta && typeof data.meta === "object") {
-          const prevLat = metaCache.lat;
-          const prevLon = metaCache.lon;
-          metaCache = data.meta;
-          if (metaCache.lat && metaCache.lon && (metaCache.lat !== prevLat || metaCache.lon !== prevLon)) {
-            fetchWeatherByCoords(metaCache.lat, metaCache.lon);
-          }
-          document.getElementById("netStatusBox").innerHTML =
-            `<b>Chế độ ESP32:</b> ${escapeHtml(metaCache.mode || "N/A")} &nbsp;|&nbsp; <b>IP:</b> ${escapeHtml(metaCache.ip || "N/A")}<br>` +
-            `<b>WiFi:</b> ${escapeHtml(metaCache.ssid || "N/A")} &nbsp;|&nbsp; <b>Vị trí:</b> ${escapeHtml(metaCache.location || "N/A")}`;
+          metaCache = { ...metaCache, ...data.meta };
         }
+        if (typeof data.heartbeat !== "undefined") {
+          metaCache.heartbeat = data.heartbeat;
+        }
+        if (typeof data.lastSeen !== "undefined") {
+          metaCache.lastSeen = data.lastSeen;
+        }
+        if (typeof data.online !== "undefined") {
+          metaCache.online = data.online;
+        }
+
+        if (metaCache.lat && metaCache.lon && (metaCache.lat !== prevLat || metaCache.lon !== prevLon)) {
+          fetchWeatherByCoords(metaCache.lat, metaCache.lon);
+        }
+        document.getElementById("netStatusBox").innerHTML =
+          `<b>Chế độ ESP32:</b> ${escapeHtml(metaCache.mode || "N/A")} &nbsp;|&nbsp; <b>IP:</b> ${escapeHtml(metaCache.ip || "N/A")}<br>` +
+          `<b>WiFi:</b> ${escapeHtml(metaCache.ssid || "N/A")} &nbsp;|&nbsp; <b>Vị trí:</b> ${escapeHtml(metaCache.location || "N/A")}`;
 
         renderHome();
         renderWeeklySchedules();
