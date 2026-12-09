@@ -472,7 +472,37 @@
     <!-- TAB CÀI ĐẶT -->
     <div id="tab-settings" class="tab-view">
       <div class="page-title">Cài đặt hệ thống</div>
-      <div class="info-box" id="netStatusBox">Đang tải thông tin từ Firebase...</div>
+      <div class="info-box" id="netStatusBox">Đang tải thông tin kết nối...</div>
+
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div class="panel-title" style="margin:0;">Cấu hình thông số WiFi</div>
+          <button type="button" class="btn-subtle" onclick="alert('Chức năng quét WiFi chỉ chạy khi truy cập mạng nội bộ ESP32 (http://toansmarthome.local). Qua Internet bạn có thể nhập trực tiếp tên WiFi bên dưới!')">Quét WiFi</button>
+        </div>
+        <div class="field">
+          <label>Tên mạng WiFi (SSID)</label>
+          <input type="text" class="input-ctrl" id="ssidField" placeholder="Nhập tên WiFi">
+        </div>
+        <div class="field">
+          <label>Mật khẩu WiFi</label>
+          <input type="password" class="input-ctrl" id="passField" placeholder="Nhập mật khẩu WiFi">
+        </div>
+        <button class="btn-primary" onclick="saveWiFi()">Lưu & Kết nối WiFi</button>
+        <div class="feedback" id="wifiFeedback"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Vị trí thiết bị & Thời tiết</div>
+        <div class="field">
+          <label>Tên địa điểm hiển thị (để trống để tự động định vị theo WiFi)</label>
+          <input type="text" class="input-ctrl" id="locationField" maxlength="45" placeholder="Tự động định vị tại điểm bắt WiFi">
+        </div>
+        <div class="row-2">
+          <button class="btn-primary" onclick="saveLocation(false)">Lưu vị trí</button>
+          <button class="btn-subtle" onclick="saveLocation(true)" style="white-space:nowrap;">Tự định vị lại</button>
+        </div>
+        <div class="feedback" id="locFeedback"></div>
+      </div>
 
       <div class="panel-card">
         <div class="panel-title">Đổi tên 8 kênh thiết bị</div>
@@ -881,9 +911,18 @@
         if (metaCache.lat && metaCache.lon && (metaCache.lat !== prevLat || metaCache.lon !== prevLon)) {
           fetchWeatherByCoords(metaCache.lat, metaCache.lon);
         }
+
+        const isOnline = computeDeviceOnline();
+        const espBadge = isOnline
+          ? '<span style="color:#4ade80;font-weight:600;">ONLINE</span>'
+          : '<span style="color:#f87171;font-weight:600;">OFFLINE</span>';
+        const latNum = Number(metaCache.lat ?? 21.0285);
+        const lonNum = Number(metaCache.lon ?? 105.8542);
+
         document.getElementById("netStatusBox").innerHTML =
-          `<b>Chế độ ESP32:</b> ${escapeHtml(metaCache.mode || "N/A")} &nbsp;|&nbsp; <b>IP:</b> ${escapeHtml(metaCache.ip || "N/A")}<br>` +
-          `<b>WiFi:</b> ${escapeHtml(metaCache.ssid || "N/A")} &nbsp;|&nbsp; <b>Vị trí:</b> ${escapeHtml(metaCache.location || "N/A")}`;
+          `<b>Trạng thái ESP32:</b> ${espBadge} &nbsp;|&nbsp; <b>Chế độ:</b> ${escapeHtml(metaCache.mode || "N/A")}<br>` +
+          `<b>IP:</b> ${escapeHtml(metaCache.ip || "—")} &nbsp;|&nbsp; <b>WiFi:</b> ${escapeHtml(metaCache.ssid || "(chưa cài đặt)")}<br>` +
+          `<b>Vị trí:</b> ${escapeHtml(metaCache.location || "N/A")} &nbsp;|&nbsp; <b>Tọa độ:</b> ${latNum.toFixed(4)}, ${lonNum.toFixed(4)}`;
 
         renderHome();
         renderWeeklySchedules();
@@ -1029,6 +1068,13 @@
     }
 
     function populateSettingsFields() {
+      const ssidEl = document.getElementById("ssidField");
+      const locEl = document.getElementById("locationField");
+      if (!settingsRendered) {
+        if (ssidEl && metaCache.ssid && !ssidEl.value) ssidEl.value = metaCache.ssid;
+        if (locEl && metaCache.location && !locEl.value) locEl.value = metaCache.location;
+      }
+
       const wrap = document.getElementById("relayNameFields");
       if (settingsRendered) return;
       wrap.innerHTML = "";
@@ -1043,6 +1089,44 @@
         wrap.appendChild(inp);
       }
       settingsRendered = true;
+    }
+
+    async function saveWiFi() {
+      const ssid = document.getElementById("ssidField").value.trim();
+      const pass = document.getElementById("passField").value;
+      const fb = document.getElementById("wifiFeedback");
+      if (!ssid) {
+        fb.innerText = "Vui lòng nhập tên WiFi!";
+        return;
+      }
+      fb.innerText = "Đang gửi cấu hình WiFi tới ESP32...";
+      await fetch(`${FB_BASE}/cmdWifi.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ssid, pass })
+      });
+      fb.innerText = `Đã gửi lệnh đổi WiFi '${ssid}' tới ESP32!`;
+    }
+
+    async function saveLocation(autoDetect) {
+      const locField = document.getElementById("locationField");
+      const fb = document.getElementById("locFeedback");
+      const loc = autoDetect ? "" : locField.value.trim();
+      fb.innerText = autoDetect
+        ? "Đang gửi lệnh tự định vị lại tới ESP32..."
+        : "Đang lưu vị trí...";
+      await fetch(`${FB_BASE}/cmdLocation.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ auto: autoDetect, loc })
+      });
+      if (!autoDetect && loc) {
+        metaCache.location = loc;
+        document.getElementById("locationText").innerText = loc;
+        document.getElementById("locationText").title = loc;
+      }
+      fb.innerText = "Đã cập nhật vị trí thiết bị!";
+      renderHome();
     }
 
     async function saveNames() {
