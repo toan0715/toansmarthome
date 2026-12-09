@@ -26,8 +26,10 @@
       align-items: center;
       margin-bottom: 18px;
     }
-    .header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
-    .wifi-indicator { display: flex; align-items: center; gap: 8px; }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+    .brand-icon { width: 58px; height: 58px; flex: 0 0 58px; overflow: visible; filter: drop-shadow(0 0 8px rgba(124, 82, 255, 0.55)); }
+    .header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.1; }
+    .wifi-indicator { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
     .wifi-led-svg { width: 38px; height: 38px; flex-shrink: 0; }
     .wifi-led-label { font-size: 13px; font-weight: 600; line-height: 1.2; color: #22e53b; text-align: center; }
     .wifi-indicator.offline .wifi-led-label { color: #fbbf24; }
@@ -149,6 +151,401 @@
     .days-grid label { display: flex; align-items: center; gap: 6px; background: #14131b; padding: 7px 9px; border-radius: 10px; cursor: pointer; }
     .info-box { background: #13121a; border-radius: 12px; padding: 11px 12px; font-size: 12.5px; color: #b4b4c4; line-height: 1.55; margin-bottom: 12px; }
     .feedback { font-size: 13px; color: #4ade80; margin-top: 8px; text-align: center; min-height: 18px; }
+  
+
+    /* ===== TỐI ƯU MÀN HÌNH ĐIỆN THOẠI: iPhone 12 Pro ===== */
+    @media screen and (max-width: 430px) and (max-height: 920px) {
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body:has(#tab-home.active) {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        padding-bottom: 0;
+      }
+
+      .app:has(#tab-home.active) {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: max(7px, env(safe-area-inset-top)) 12px 0;
+        overflow: hidden;
+      }
+
+      #tab-home.tab-view.active {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        flex: 0 0 auto;
+        margin-bottom: 8px;
+        min-height: 42px;
+      }
+
+      .brand-lockup { gap: 6px; }
+      .brand-icon { width: 43px; height: 43px; flex-basis: 43px; }
+      .header h1 {
+        font-size: clamp(16px, 4.6vw, 20px);
+        letter-spacing: -0.55px;
+      }
+      .wifi-indicator { gap: 4px; }
+
+      .wifi-led-svg {
+        width: 32px;
+        height: 32px;
+      }
+
+      .wifi-led-label {
+        font-size: 11px;
+      }
+
+      /* Khung thời tiết dạng kính mờ, gọn theo chiều ngang */
+      .weather-hero {
+        flex: 0 0 auto;
+        min-height: 82px;
+        margin-bottom: 10px;
+        padding: 8px 9px;
+        gap: 7px;
+        border: 1px solid rgba(157, 132, 255, 0.42);
+        border-radius: 20px;
+        background: linear-gradient(110deg,
+          rgba(43, 39, 73, 0.88),
+          rgba(22, 20, 42, 0.92) 58%,
+          rgba(52, 30, 103, 0.72));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08),
+                    0 5px 18px rgba(67, 48, 150, 0.18);
+      }
+
+      .weather-left {
+        gap: 5px;
+      }
+
+      .weather-icon-wrap {
+        width: 43px;
+        height: 42px;
+      }
+
+      .weather-icon-wrap svg {
+        width: 43px;
+        height: 40px;
+      }
+
+      .weather-temp {
+        font-size: clamp(23px, 6.5vw, 29px);
+        letter-spacing: -0.8px;
+      }
+
+      .weather-cond {
+        font-size: 11px;
+        margin-top: 1px;
+      }
+
+      .weather-divider {
+        height: 48px;
+        background: rgba(210, 199, 255, 0.35);
+      }
+
+      .weather-meta {
+        gap: 4px;
+        font-size: clamp(9px, 2.7vw, 10.5px);
+      }
+
+      .meta-row {
+        gap: 4px;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .meta-icon {
+        width: 12px;
+        height: 12px;
+      }
+
+      .meta-icon svg {
+        max-width: 12px;
+        max-height: 13px;
+      }
+
+      .loc-text {
+        max-width: 88px;
+      }
+
+      .clock-box {
+        gap: 3px;
+        padding-left: 0;
+        font-size: clamp(15px, 4.3vw, 18px);
+      }
+
+      .clock-box svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* Lưới 8 thiết bị luôn chia 2 cột x 4 hàng, tự co theo chiều cao máy */
+      .relay-grid {
+        flex: 1 1 0;
+        min-height: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+
+      .relay-card {
+        min-height: 0;
+        height: 100%;
+        padding: 8px 10px 9px;
+        border-radius: 19px;
+        overflow: hidden;
+      }
+
+      .relay-top {
+        min-height: 0;
+        margin-bottom: 3px;
+        align-items: center;
+      }
+
+      .relay-icon-box {
+        width: 58px;
+        height: 38px;
+      }
+
+      .relay-icon-box svg {
+        max-width: 54px;
+        max-height: 38px;
+      }
+
+      .switch {
+        width: 46px;
+        height: 26px;
+        margin-top: 0;
+      }
+
+      .slider:before {
+        width: 20px;
+        height: 20px;
+        left: 3px;
+        bottom: 3px;
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(20px);
+      }
+
+      .relay-meta {
+        min-height: 20px;
+        gap: 3px;
+      }
+
+      .relay-title {
+        font-size: clamp(11px, 3.3vw, 13px);
+        line-height: 1.15;
+      }
+
+      .timer-badge {
+        font-size: 9px;
+        padding: 2px 4px;
+      }
+
+      .master-btn {
+        flex: 0 0 auto;
+        min-height: 42px;
+        padding: 9px 14px;
+        margin-bottom: 8px;
+        font-size: 14px;
+        justify-content: center;
+      }
+
+      .master-btn > span:first-child,
+      .master-btn > svg:last-child {
+        display: none;
+      }
+
+      .master-btn-center {
+        gap: 8px;
+      }
+
+      .master-btn-center svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      /* Thanh điều hướng cố định, chừa vùng an toàn phía dưới iPhone */
+      .bottom-nav {
+        height: calc(64px + env(safe-area-inset-bottom));
+        padding: 4px 8px calc(5px + env(safe-area-inset-bottom));
+      }
+
+      .nav-btn {
+        gap: 3px;
+        padding: 4px 8px;
+        font-size: 10.5px;
+      }
+
+      .nav-btn svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .nav-btn.active::after {
+        height: 2px;
+        margin-top: 0;
+      }
+    }
+
+    /* Máy có chiều cao thấp hơn: tiếp tục co các ô để không phải cuộn */
+    @media screen and (max-width: 430px) and (max-height: 780px) {
+      .header { margin-bottom: 5px; }
+      .weather-hero { min-height: 72px; margin-bottom: 7px; padding: 6px 8px; }
+      .relay-grid { gap: 6px; margin-bottom: 7px; }
+      .relay-card { padding: 6px 8px 7px; border-radius: 16px; }
+      .relay-icon-box { height: 32px; }
+      .relay-icon-box svg { max-height: 32px; }
+      .master-btn { min-height: 37px; padding: 7px 12px; margin-bottom: 6px; }
+      .bottom-nav { height: calc(60px + env(safe-area-inset-bottom)); }
+    }
+
+  
+    /* ===== CHỈ THIẾT KẾ LẠI KHUNG THỜI TIẾT THEO ẢNH THAM CHIẾU ===== */
+    .weather-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 112px;
+      margin: 0 0 10px;
+      padding: 12px 14px;
+      border: 1px solid rgba(164, 144, 255, 0.55);
+      border-radius: 25px;
+      background:
+        radial-gradient(ellipse at 88% 50%, rgba(104, 48, 255, 0.22), transparent 42%),
+        linear-gradient(105deg, rgba(31, 29, 57, 0.96), rgba(20, 18, 42, 0.96) 58%, rgba(38, 22, 76, 0.94));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10),
+                  0 0 18px rgba(94, 61, 255, 0.18);
+    }
+    .weather-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 38%;
+      min-width: 0;
+    }
+    .weather-icon-wrap {
+      width: 52px;
+      height: 54px;
+      flex: 0 0 52px;
+    }
+    .weather-icon-wrap svg { width: 52px; height: 48px; }
+    .weather-temp {
+      font-size: 29px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -1px;
+      white-space: nowrap;
+    }
+    .weather-cond {
+      font-size: 13px;
+      line-height: 1.2;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+    .weather-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      min-width: 0;
+      color: #c7d7ff;
+      font-size: 11px;
+    }
+    .weather-location .meta-icon { width: 12px; height: 13px; }
+    .weather-location .loc-text { max-width: 76px; }
+    .weather-divider {
+      display: block;
+      width: 1px;
+      height: 64px;
+      flex: 0 0 1px;
+      background: rgba(202, 190, 255, 0.48);
+    }
+    .weather-meta {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+      font-size: 12px;
+      color: #e8e6f5;
+    }
+    .weather-meta .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .weather-meta .meta-icon { width: 14px; height: 15px; }
+    .clock-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      padding: 0;
+      font-size: 25px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      white-space: nowrap;
+      color: #f7f6ff;
+    }
+    .clock-box svg { width: 19px; height: 19px; flex: 0 0 auto; }
+
+    @media screen and (max-width: 430px) {
+      .weather-hero {
+        min-height: 91px;
+        padding: 8px 9px;
+        gap: 7px;
+        margin-bottom: 9px;
+        border-radius: 21px;
+      }
+      .weather-left { flex-basis: 36%; gap: 5px; }
+      .weather-icon-wrap { width: 43px; height: 45px; flex-basis: 43px; }
+      .weather-icon-wrap svg { width: 43px; height: 41px; }
+      .weather-temp { font-size: clamp(22px, 6.2vw, 27px); }
+      .weather-cond { font-size: 11px; margin-top: 3px; }
+      .weather-location { font-size: 9px; margin-top: 3px; gap: 2px; }
+      .weather-location .meta-icon { width: 10px; height: 12px; }
+      .weather-location .loc-text { max-width: 60px; }
+      .weather-divider { height: 55px; }
+      .weather-meta { gap: 9px; font-size: clamp(9px, 2.65vw, 10.5px); }
+      .weather-meta .meta-row { gap: 4px; }
+      .weather-meta .meta-icon { width: 12px; height: 13px; }
+      .weather-meta .meta-row svg { max-width: 12px; max-height: 13px; }
+      .clock-box { gap: 3px; font-size: clamp(17px, 4.8vw, 20px); }
+      .clock-box svg { width: 15px; height: 15px; }
+    }
+    @media screen and (max-width: 360px) {
+      .weather-hero { gap: 5px; padding-left: 7px; padding-right: 7px; }
+      .weather-left { flex-basis: 35%; gap: 3px; }
+      .weather-icon-wrap { width: 37px; flex-basis: 37px; }
+      .weather-icon-wrap svg { width: 37px; }
+      .weather-temp { font-size: 22px; }
+      .weather-meta { font-size: 8.5px; }
+      .clock-box { font-size: 16px; }
+      .clock-box svg { width: 13px; height: 13px; }
+    }
+
   </style>
 </head>
 <body>
@@ -156,7 +553,27 @@
     <!-- TAB TRANG CHỦ -->
     <div id="tab-home" class="tab-view active">
       <div class="header">
-        <h1>Toan Smart Home</h1>
+        <div class="brand-lockup">
+          <svg class="brand-icon" viewBox="0 0 64 64" fill="none" role="img" aria-label="Toan Smart Home">
+            <defs>
+              <linearGradient id="brandHouseGrad" x1="7" y1="55" x2="48" y2="5" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#6338F5"/>
+                <stop offset="0.55" stop-color="#8067FF"/>
+                <stop offset="1" stop-color="#36B9FF"/>
+              </linearGradient>
+              <linearGradient id="brandWifiGrad" x1="37" y1="5" x2="60" y2="25" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#42D9FF"/>
+                <stop offset="1" stop-color="#168BFF"/>
+              </linearGradient>
+            </defs>
+            <path d="M7 29.5 31.5 8 54 28" stroke="url(#brandHouseGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 27.5V54h35V27.5" stroke="url(#brandHouseGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27 54V39.5c0-3 2-5 5-5s5 2 5 5V54" fill="#17112F" stroke="url(#brandHouseGrad)" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="31.5" cy="25.5" r="3.2" fill="#A99AFF"/>
+            <path d="M43 9.5c5.2-4.2 12.5-3.6 17 1.2M46.5 16c3-2.2 6.8-1.8 9.3.8M50 22c1.2-.8 2.7-.6 3.7.4" stroke="url(#brandWifiGrad)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <h1>Toan Smart Home</h1>
+        </div>
         <div class="wifi-indicator offline" id="wifiIndicator">
           <svg class="wifi-led-svg" id="wifiLedSvg" viewBox="0 0 44 44" fill="none">
             <defs>
@@ -207,20 +624,21 @@
           <div>
             <div class="weather-temp" id="weatherTemp">28°C</div>
             <div class="weather-cond" id="weatherCond">Có mây</div>
+            <div class="weather-location">
+              <span class="meta-icon">
+                <svg width="13" height="15" viewBox="0 0 16 18" fill="#A9C8FF">
+                  <path d="M8 0.5A5.8 5.8 0 0 0 2.2 6.3c0 4.3 5.8 11.2 5.8 11.2s5.8-6.9 5.8-11.2A5.8 5.8 0 0 0 8 0.5zm0 8a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
+                </svg>
+              </span>
+              <span class="loc-text" id="locationText">Đang định vị...</span>
+            </div>
           </div>
         </div>
 
         <div class="weather-divider"></div>
 
         <div class="weather-meta">
-          <div class="meta-row">
-            <span class="meta-icon">
-              <svg width="13" height="15" viewBox="0 0 16 18" fill="#E4E4EC">
-                <path d="M8 0.5A5.8 5.8 0 0 0 2.2 6.3c0 4.3 5.8 11.2 5.8 11.2s5.8-6.9 5.8-11.2A5.8 5.8 0 0 0 8 0.5zm0 8a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
-              </svg>
-            </span>
-            <span class="loc-text" id="locationText">Đang định vị...</span>
-          </div>
+
           <div class="meta-row">
             <span class="meta-icon">
               <svg width="13" height="14" viewBox="0 0 16 16" fill="none" stroke="#E4E4EC" stroke-width="1.5">
@@ -240,6 +658,7 @@
           </div>
         </div>
 
+        <div class="weather-divider weather-divider-clock"></div>
         <div class="clock-box" title="Thời gian thực">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E4EC" stroke-width="2">
             <circle cx="12" cy="12" r="9"></circle>
