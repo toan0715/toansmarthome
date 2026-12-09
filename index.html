@@ -2,10 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Toan Smart Home</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background-color: #08070d;
@@ -13,654 +16,370 @@
         radial-gradient(circle at 75% 18%, rgba(112, 82, 224, 0.28) 0%, rgba(18, 15, 32, 0) 48%),
         radial-gradient(circle at 20% 78%, rgba(88, 66, 185, 0.14) 0%, rgba(8, 7, 13, 0) 50%);
       color: #ffffff;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
-      padding-bottom: 92px;
+      overflow-x: hidden;
     }
-    .app { width: 100%; max-width: 440px; padding: 18px 18px 12px; }
+    .app {
+      width: 100%;
+      max-width: 430px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(68px + env(safe-area-inset-bottom));
+    }
 
+    /* KHÓA VỪA KHÍT 1 MÀN HÌNH CHO TAB TRANG CHỦ (IPHONE 12 PRO) */
+    #tab-home.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      min-height: 590px;
+    }
+
+    /* HEADER GỌN CÂN ĐỐI */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      flex-shrink: 0;
     }
-    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
-    .brand-icon { width: 58px; height: 58px; flex: 0 0 58px; overflow: visible; filter: drop-shadow(0 0 8px rgba(124, 82, 255, 0.55)); }
-    .header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.1; }
-    .wifi-indicator { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-    .wifi-led-svg { width: 38px; height: 38px; flex-shrink: 0; }
-    .wifi-led-label { font-size: 13px; font-weight: 600; line-height: 1.2; color: #22e53b; text-align: center; }
-    .wifi-indicator.offline .wifi-led-label { color: #fbbf24; }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .home-logo {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 8px rgba(112, 82, 224, 0.7));
+    }
+    .home-logo svg { width: 30px; height: 30px; }
+    .header h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+    .wifi-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .wifi-led-svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6));
+    }
+    .wifi-led-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #22e53b;
+      text-align: left;
+    }
+    .wifi-indicator.offline .wifi-led-label { color: #facc15; }
+    .wifi-indicator.online .wifi-led-svg { filter: drop-shadow(0 0 6px rgba(34, 229, 59, 0.6)); }
     @keyframes pulseLed {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 0.65; transform: scale(0.95); }
     }
-    .wifi-indicator.offline .wifi-led-svg { animation: pulseLed 1.2s infinite ease-in-out; }
+    .wifi-indicator.offline .wifi-led-svg { animation: pulseLed 1.5s infinite ease-in-out; }
 
-    .weather-hero {
+    /* KHUNG THỜI TIẾT GỌN NHẸ */
+    .weather-box-hero {
+      background: rgba(22, 19, 36, 0.45);
+      border: 1px solid rgba(112, 82, 224, 0.35);
+      border-radius: 18px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 22px;
-      padding: 0 2px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.05);
     }
-    .weather-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .weather-icon-wrap { width: 64px; height: 52px; display: flex; align-items: center; justify-content: center; }
-    .weather-temp { font-size: 36px; font-weight: 600; line-height: 1.05; letter-spacing: -1px; }
-    .weather-cond { font-size: 15px; color: #d8d8e2; margin-top: 3px; }
-    .weather-divider { width: 1px; height: 58px; background: rgba(255, 255, 255, 0.22); flex-shrink: 0; }
-    .weather-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: #e4e4ec; min-width: 0; flex: 1; }
-    .meta-row { display: flex; align-items: center; gap: 6px; line-height: 1.25; }
-    .meta-icon { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .loc-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 112px; }
-    .clock-box {
+    .w-part-1 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1.1;
+      min-width: 0;
+    }
+    .w-icon-wrap {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .w-icon-wrap svg { width: 32px; height: 32px; }
+    .w-text-stack {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .weather-temp {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+    .weather-cond {
+      font-size: 11px;
+      color: #d1d1e0;
+      margin-top: 1px;
+    }
+    .loc-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 1px;
+      font-size: 10px;
+      color: #a3a3c2;
+    }
+    .loc-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .w-divider {
+      width: 1px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+    .w-part-2 {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1.15;
+      font-size: 11px;
+      color: #e2e2ec;
+      min-width: 0;
+      padding-left: 2px;
+    }
+    .meta-item {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #f4f4fa;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .meta-item svg { flex-shrink: 0; }
+    .w-part-3 {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
       flex-shrink: 0;
-      padding-left: 2px;
     }
 
-    .relay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
+    /* LƯỚI 8 THIẾT BỊ TỰ ĐỘNG CO GIÃN ĐỀU 4 HÀNG */
+    .relay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+      flex: 1;
+      min-height: 0;
+    }
     .relay-card {
       background: linear-gradient(155deg, rgba(36, 35, 44, 0.92) 0%, rgba(23, 22, 29, 0.96) 100%);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 22px;
-      padding: 14px 15px 15px;
+      border-radius: 18px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 122px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      min-height: 82px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    .relay-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
-    .relay-icon-box { width: 72px; height: 54px; display: flex; align-items: center; justify-content: flex-start; cursor: pointer; }
+    .relay-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .relay-icon-box {
+      width: 54px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+    }
+    .relay-icon-box svg {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 36px;
+    }
 
-    .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; margin-top: 2px; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background-color: #36363f; transition: 0.25s; border-radius: 34px; }
-    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: #ffffff; transition: 0.25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #ffffff; transition: 0.25s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
     input:checked + .slider { background-color: #5b5ce6; }
-    input:checked + .slider:before { transform: translateX(22px); }
+    input:checked + .slider:before { transform: translateX(20px); }
 
-    .relay-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .relay-title { font-size: 16px; font-weight: 500; color: #f3f3f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .timer-badge { font-size: 10.5px; font-weight: 600; color: #fde047; background: rgba(250, 204, 21, 0.16); padding: 2px 6px; border-radius: 8px; flex-shrink: 0; }
+    .relay-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .relay-title { font-size: 14px; font-weight: 500; color: #f3f3f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer-badge { font-size: 9.5px; font-weight: 600; color: #fde047; background: rgba(250, 204, 21, 0.16); padding: 1.5px 5px; border-radius: 6px; flex-shrink: 0; }
 
+    /* NÚT MASTER TẮT/BẬT TẤT CẢ */
     .master-btn {
       width: 100%;
       background: linear-gradient(90deg, #4b4ce0 0%, #6162f0 50%, #5253e6 100%);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 15px 22px;
+      padding: 11px 18px;
       color: #ffffff;
-      font-size: 16.5px;
+      font-size: 15px;
       font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(84, 85, 232, 0.38);
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(84, 85, 232, 0.38);
     }
-    .master-btn-center { display: flex; align-items: center; gap: 11px; }
+    .master-btn-center { display: flex; align-items: center; gap: 9px; }
 
+    /* THANH ĐIỀU HƯỚNG DƯỚI GỌN */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 440px;
-      height: 76px;
+      max-width: 430px;
+      height: calc(62px + env(safe-area-inset-bottom));
       background: linear-gradient(180deg, #25242e 0%, #191820 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.1);
-      border-top-left-radius: 30px;
-      border-top-right-radius: 30px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 4px 10px 8px;
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.5);
+      padding: 4px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
       z-index: 50;
     }
-    .nav-btn { background: none; border: none; color: #9e9eb0; font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; padding: 6px 12px; }
+    .nav-btn { background: none; border: none; color: #9e9eb0; font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 10px; }
+    .nav-btn svg { width: 21px; height: 21px; }
     .nav-btn.active { color: #818cf8; }
-    .nav-btn.active::after { content: ""; width: 28px; height: 3px; background: #818cf8; border-radius: 3px; margin-top: 1px; }
+    .nav-btn.active::after { content: ""; width: 24px; height: 2.5px; background: #818cf8; border-radius: 3px; margin-top: 1px; }
 
+    /* CÁC TAB PHỤ (HẸN GIỜ, CÀI ĐẶT, CÁ NHÂN) */
     .tab-view { display: none; }
     .tab-view.active { display: block; }
-    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
-    .panel-card { background: rgba(29, 28, 37, 0.94); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
-    .panel-title { font-size: 15.5px; font-weight: 600; color: #e2e4f0; margin-bottom: 12px; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12.5px; color: #9e9eb0; margin-bottom: 6px; }
-    .input-ctrl { width: 100%; background: #121118; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 11px 12px; color: #ffffff; font-size: 14px; outline: none; }
+    .page-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+    .panel-card { background: rgba(29, 28, 37, 0.94); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 14px; margin-bottom: 12px; }
+    .panel-title { font-size: 15px; font-weight: 600; color: #e2e4f0; margin-bottom: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #9e9eb0; margin-bottom: 5px; }
+    .input-ctrl { width: 100%; background: #121118; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 10px 12px; color: #ffffff; font-size: 14px; outline: none; }
     .input-ctrl:focus { border-color: #6366f1; }
     .row-2 { display: flex; gap: 10px; }
-    .btn-primary { width: 100%; background: #5b5ce6; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn-on { flex: 1; background: #22c55e; color: #05200e; border: none; border-radius: 12px; padding: 11px; font-weight: 600; cursor: pointer; }
-    .btn-off { flex: 1; background: #ef4444; color: #fff; border: none; border-radius: 12px; padding: 11px; font-weight: 600; cursor: pointer; }
+    .btn-primary { width: 100%; background: #5b5ce6; color: #fff; border: none; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-on { flex: 1; background: #22c55e; color: #05200e; border: none; border-radius: 12px; padding: 10px; font-weight: 600; cursor: pointer; }
+    .btn-off { flex: 1; background: #ef4444; color: #fff; border: none; border-radius: 12px; padding: 10px; font-weight: 600; cursor: pointer; }
     .btn-subtle { background: #2b2a36; color: #e4e4ec; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; }
     .days-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #d4d4e0; }
     .days-grid label { display: flex; align-items: center; gap: 6px; background: #14131b; padding: 7px 9px; border-radius: 10px; cursor: pointer; }
-    .info-box { background: #13121a; border-radius: 12px; padding: 11px 12px; font-size: 12.5px; color: #b4b4c4; line-height: 1.55; margin-bottom: 12px; }
-    .feedback { font-size: 13px; color: #4ade80; margin-top: 8px; text-align: center; min-height: 18px; }
-  
-
-    /* ===== TỐI ƯU MÀN HÌNH ĐIỆN THOẠI: iPhone 12 Pro ===== */
-    @media screen and (max-width: 430px) and (max-height: 920px) {
-      html {
-        height: 100%;
-        overflow: hidden;
-      }
-
-      body:has(#tab-home.active) {
-        height: 100vh;
-        height: 100dvh;
-        min-height: 0;
-        overflow: hidden;
-        padding-bottom: 0;
-      }
-
-      .app:has(#tab-home.active) {
-        height: 100vh;
-        height: 100dvh;
-        min-height: 0;
-        padding: max(7px, env(safe-area-inset-top)) 12px 0;
-        overflow: hidden;
-      }
-
-      #tab-home.tab-view.active {
-        height: 100%;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .header {
-        flex: 0 0 auto;
-        margin-bottom: 8px;
-        min-height: 42px;
-      }
-
-      .brand-lockup { gap: 6px; }
-      .brand-icon { width: 43px; height: 43px; flex-basis: 43px; }
-      .header h1 {
-        font-size: clamp(16px, 4.6vw, 20px);
-        letter-spacing: -0.55px;
-      }
-      .wifi-indicator { gap: 4px; }
-
-      .wifi-led-svg {
-        width: 32px;
-        height: 32px;
-      }
-
-      .wifi-led-label {
-        font-size: 11px;
-      }
-
-      /* Khung thời tiết dạng kính mờ, gọn theo chiều ngang */
-      .weather-hero {
-        flex: 0 0 auto;
-        min-height: 82px;
-        margin-bottom: 10px;
-        padding: 8px 9px;
-        gap: 7px;
-        border: 1px solid rgba(157, 132, 255, 0.42);
-        border-radius: 20px;
-        background: linear-gradient(110deg,
-          rgba(43, 39, 73, 0.88),
-          rgba(22, 20, 42, 0.92) 58%,
-          rgba(52, 30, 103, 0.72));
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08),
-                    0 5px 18px rgba(67, 48, 150, 0.18);
-      }
-
-      .weather-left {
-        gap: 5px;
-      }
-
-      .weather-icon-wrap {
-        width: 43px;
-        height: 42px;
-      }
-
-      .weather-icon-wrap svg {
-        width: 43px;
-        height: 40px;
-      }
-
-      .weather-temp {
-        font-size: clamp(23px, 6.5vw, 29px);
-        letter-spacing: -0.8px;
-      }
-
-      .weather-cond {
-        font-size: 11px;
-        margin-top: 1px;
-      }
-
-      .weather-divider {
-        height: 48px;
-        background: rgba(210, 199, 255, 0.35);
-      }
-
-      .weather-meta {
-        gap: 4px;
-        font-size: clamp(9px, 2.7vw, 10.5px);
-      }
-
-      .meta-row {
-        gap: 4px;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-
-      .meta-icon {
-        width: 12px;
-        height: 12px;
-      }
-
-      .meta-icon svg {
-        max-width: 12px;
-        max-height: 13px;
-      }
-
-      .loc-text {
-        max-width: 88px;
-      }
-
-      .clock-box {
-        gap: 3px;
-        padding-left: 0;
-        font-size: clamp(15px, 4.3vw, 18px);
-      }
-
-      .clock-box svg {
-        width: 16px;
-        height: 16px;
-      }
-
-      /* Lưới 8 thiết bị luôn chia 2 cột x 4 hàng, tự co theo chiều cao máy */
-      .relay-grid {
-        flex: 1 1 0;
-        min-height: 0;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        margin-bottom: 9px;
-      }
-
-      .relay-card {
-        min-height: 0;
-        height: 100%;
-        padding: 8px 10px 9px;
-        border-radius: 19px;
-        overflow: hidden;
-      }
-
-      .relay-top {
-        min-height: 0;
-        margin-bottom: 3px;
-        align-items: center;
-      }
-
-      .relay-icon-box {
-        width: 58px;
-        height: 38px;
-      }
-
-      .relay-icon-box svg {
-        max-width: 54px;
-        max-height: 38px;
-      }
-
-      .switch {
-        width: 46px;
-        height: 26px;
-        margin-top: 0;
-      }
-
-      .slider:before {
-        width: 20px;
-        height: 20px;
-        left: 3px;
-        bottom: 3px;
-      }
-
-      input:checked + .slider:before {
-        transform: translateX(20px);
-      }
-
-      .relay-meta {
-        min-height: 20px;
-        gap: 3px;
-      }
-
-      .relay-title {
-        font-size: clamp(11px, 3.3vw, 13px);
-        line-height: 1.15;
-      }
-
-      .timer-badge {
-        font-size: 9px;
-        padding: 2px 4px;
-      }
-
-      .master-btn {
-        flex: 0 0 auto;
-        min-height: 42px;
-        padding: 9px 14px;
-        margin-bottom: 8px;
-        font-size: 14px;
-        justify-content: center;
-      }
-
-      .master-btn > span:first-child,
-      .master-btn > svg:last-child {
-        display: none;
-      }
-
-      .master-btn-center {
-        gap: 8px;
-      }
-
-      .master-btn-center svg {
-        width: 19px;
-        height: 19px;
-      }
-
-      /* Thanh điều hướng cố định, chừa vùng an toàn phía dưới iPhone */
-      .bottom-nav {
-        height: calc(64px + env(safe-area-inset-bottom));
-        padding: 4px 8px calc(5px + env(safe-area-inset-bottom));
-      }
-
-      .nav-btn {
-        gap: 3px;
-        padding: 4px 8px;
-        font-size: 10.5px;
-      }
-
-      .nav-btn svg {
-        width: 21px;
-        height: 21px;
-      }
-
-      .nav-btn.active::after {
-        height: 2px;
-        margin-top: 0;
-      }
-    }
-
-    /* Máy có chiều cao thấp hơn: tiếp tục co các ô để không phải cuộn */
-    @media screen and (max-width: 430px) and (max-height: 780px) {
-      .header { margin-bottom: 5px; }
-      .weather-hero { min-height: 72px; margin-bottom: 7px; padding: 6px 8px; }
-      .relay-grid { gap: 6px; margin-bottom: 7px; }
-      .relay-card { padding: 6px 8px 7px; border-radius: 16px; }
-      .relay-icon-box { height: 32px; }
-      .relay-icon-box svg { max-height: 32px; }
-      .master-btn { min-height: 37px; padding: 7px 12px; margin-bottom: 6px; }
-      .bottom-nav { height: calc(60px + env(safe-area-inset-bottom)); }
-    }
-
-  
-    /* ===== CHỈ THIẾT KẾ LẠI KHUNG THỜI TIẾT THEO ẢNH THAM CHIẾU ===== */
-    .weather-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-      box-sizing: border-box;
-      min-height: 112px;
-      margin: 0 0 10px;
-      padding: 12px 14px;
-      border: 1px solid rgba(164, 144, 255, 0.55);
-      border-radius: 25px;
-      background:
-        radial-gradient(ellipse at 88% 50%, rgba(104, 48, 255, 0.22), transparent 42%),
-        linear-gradient(105deg, rgba(31, 29, 57, 0.96), rgba(20, 18, 42, 0.96) 58%, rgba(38, 22, 76, 0.94));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10),
-                  0 0 18px rgba(94, 61, 255, 0.18);
-    }
-    .weather-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 0 1 38%;
-      min-width: 0;
-    }
-    .weather-icon-wrap {
-      width: 52px;
-      height: 54px;
-      flex: 0 0 52px;
-    }
-    .weather-icon-wrap svg { width: 52px; height: 48px; }
-    .weather-temp {
-      font-size: 29px;
-      line-height: 1;
-      font-weight: 700;
-      letter-spacing: -1px;
-      white-space: nowrap;
-    }
-    .weather-cond {
-      font-size: 13px;
-      line-height: 1.2;
-      margin-top: 4px;
-      white-space: nowrap;
-    }
-    .weather-location {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 4px;
-      min-width: 0;
-      color: #c7d7ff;
-      font-size: 11px;
-    }
-    .weather-location .meta-icon { width: 12px; height: 13px; }
-    .weather-location .loc-text { max-width: 76px; }
-    .weather-divider {
-      display: block;
-      width: 1px;
-      height: 64px;
-      flex: 0 0 1px;
-      background: rgba(202, 190, 255, 0.48);
-    }
-    .weather-meta {
-      display: flex;
-      flex: 1 1 auto;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      min-width: 0;
-      font-size: 12px;
-      color: #e8e6f5;
-    }
-    .weather-meta .meta-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      white-space: nowrap;
-      line-height: 1.2;
-    }
-    .weather-meta .meta-icon { width: 14px; height: 15px; }
-    .clock-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      flex: 0 0 auto;
-      padding: 0;
-      font-size: 25px;
-      line-height: 1;
-      font-weight: 700;
-      letter-spacing: -0.7px;
-      white-space: nowrap;
-      color: #f7f6ff;
-    }
-    .clock-box svg { width: 19px; height: 19px; flex: 0 0 auto; }
-
-    @media screen and (max-width: 430px) {
-      .weather-hero {
-        min-height: 91px;
-        padding: 8px 9px;
-        gap: 7px;
-        margin-bottom: 9px;
-        border-radius: 21px;
-      }
-      .weather-left { flex-basis: 36%; gap: 5px; }
-      .weather-icon-wrap { width: 43px; height: 45px; flex-basis: 43px; }
-      .weather-icon-wrap svg { width: 43px; height: 41px; }
-      .weather-temp { font-size: clamp(22px, 6.2vw, 27px); }
-      .weather-cond { font-size: 11px; margin-top: 3px; }
-      .weather-location { font-size: 9px; margin-top: 3px; gap: 2px; }
-      .weather-location .meta-icon { width: 10px; height: 12px; }
-      .weather-location .loc-text { max-width: 60px; }
-      .weather-divider { height: 55px; }
-      .weather-meta { gap: 9px; font-size: clamp(9px, 2.65vw, 10.5px); }
-      .weather-meta .meta-row { gap: 4px; }
-      .weather-meta .meta-icon { width: 12px; height: 13px; }
-      .weather-meta .meta-row svg { max-width: 12px; max-height: 13px; }
-      .clock-box { gap: 3px; font-size: clamp(17px, 4.8vw, 20px); }
-      .clock-box svg { width: 15px; height: 15px; }
-    }
-    @media screen and (max-width: 360px) {
-      .weather-hero { gap: 5px; padding-left: 7px; padding-right: 7px; }
-      .weather-left { flex-basis: 35%; gap: 3px; }
-      .weather-icon-wrap { width: 37px; flex-basis: 37px; }
-      .weather-icon-wrap svg { width: 37px; }
-      .weather-temp { font-size: 22px; }
-      .weather-meta { font-size: 8.5px; }
-      .clock-box { font-size: 16px; }
-      .clock-box svg { width: 13px; height: 13px; }
-    }
-
+    .info-box { background: #13121a; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: #b4b4c4; line-height: 1.5; margin-bottom: 10px; }
+    .feedback { font-size: 12.5px; color: #4ade80; margin-top: 8px; text-align: center; min-height: 16px; }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- TAB TRANG CHỦ -->
     <div id="tab-home" class="tab-view active">
+      
+      <!-- HEADER -->
       <div class="header">
-        <div class="brand-lockup">
-          <svg class="brand-icon" viewBox="0 0 64 64" fill="none" role="img" aria-label="Toan Smart Home">
-            <defs>
-              <linearGradient id="brandHouseGrad" x1="7" y1="55" x2="48" y2="5" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#6338F5"/>
-                <stop offset="0.55" stop-color="#8067FF"/>
-                <stop offset="1" stop-color="#36B9FF"/>
-              </linearGradient>
-              <linearGradient id="brandWifiGrad" x1="37" y1="5" x2="60" y2="25" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#42D9FF"/>
-                <stop offset="1" stop-color="#168BFF"/>
-              </linearGradient>
-            </defs>
-            <path d="M7 29.5 31.5 8 54 28" stroke="url(#brandHouseGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M14 27.5V54h35V27.5" stroke="url(#brandHouseGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M27 54V39.5c0-3 2-5 5-5s5 2 5 5V54" fill="#17112F" stroke="url(#brandHouseGrad)" stroke-width="4.5" stroke-linejoin="round"/>
-            <circle cx="31.5" cy="25.5" r="3.2" fill="#A99AFF"/>
-            <path d="M43 9.5c5.2-4.2 12.5-3.6 17 1.2M46.5 16c3-2.2 6.8-1.8 9.3.8M50 22c1.2-.8 2.7-.6 3.7.4" stroke="url(#brandWifiGrad)" stroke-width="4" stroke-linecap="round"/>
-          </svg>
+        <div class="header-left">
+          <div class="home-logo">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 10H5V21C5 21.5523 5.44772 22 6 22H11V16H13V22H18C18.5523 22 19 21.5523 19 21V10H22L12 2Z" fill="#8B5CF6"/>
+              <path d="M12 8C10.8954 8 10 8.89543 10 10V13C10 13.5523 10.4477 14 11 14H13C13.5523 14 14 13.5523 14 13V10C14 8.89543 13.1046 8 12 8Z" fill="#C084FC"/>
+              <path d="M14.5 5.5C16.5 6.5 17.5 8 18 9.5" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M16 3.5C18.5 5 20 7 21 9" stroke="#C084FC" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
           <h1>Toan Smart Home</h1>
         </div>
         <div class="wifi-indicator offline" id="wifiIndicator">
-          <svg class="wifi-led-svg" id="wifiLedSvg" viewBox="0 0 44 44" fill="none">
-            <defs>
-              <radialGradient id="ledGlowGreen" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.9"/>
-                <stop offset="55%" stop-color="#22C55E" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="ledGlowWarn" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FACC15" stop-opacity="0.9"/>
-                <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <circle id="ledHalo" cx="22" cy="22" r="20" fill="url(#ledGlowWarn)"/>
-            <g id="ledRays" stroke="#FACC15" stroke-width="2" stroke-linecap="round">
-              <line x1="22" y1="3" x2="22" y2="7"/><line x1="22" y1="37" x2="22" y2="41"/>
-              <line x1="3" y1="22" x2="7" y2="22"/><line x1="37" y1="22" x2="41" y2="22"/>
-              <line x1="8.5" y1="8.5" x2="11.5" y2="11.5"/><line x1="32.5" y1="32.5" x2="35.5" y2="35.5"/>
-              <line x1="35.5" y1="8.5" x2="32.5" y2="11.5"/><line x1="11.5" y1="32.5" x2="8.5" y2="35.5"/>
-            </g>
-            <circle id="ledRing" cx="22" cy="22" r="10.5" fill="#D97706" stroke="#FDE047" stroke-width="1.5"/>
-            <circle cx="22" cy="22" r="4.5" fill="#FFFFFF"/>
+          <svg class="wifi-led-svg" id="wifiLedSvg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" fill="#F59E0B"/>
+            <circle cx="12" cy="12" r="8" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6.5 6.5M17.5 17.5L19 19M19 5L17.5 6.5M6.5 17.5L5 19" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
           <div class="wifi-led-label" id="wifiLedText">Ngoại<br>tuyến</div>
         </div>
       </div>
 
-      <div class="weather-hero">
-        <div class="weather-left">
-          <div class="weather-icon-wrap">
-            <svg width="62" height="52" viewBox="0 0 68 56" fill="none">
-              <circle cx="26" cy="21" r="11.5" fill="#FACC15"/>
-              <g stroke="#FACC15" stroke-width="2.4" stroke-linecap="round">
-                <line x1="26" y1="4" x2="26" y2="7.5"/><line x1="26" y1="34.5" x2="26" y2="38"/>
-                <line x1="9" y1="21" x2="12.5" y2="21"/><line x1="39.5" y1="21" x2="43" y2="21"/>
-                <line x1="14" y1="9" x2="16.5" y2="11.5"/><line x1="35.5" y1="30.5" x2="38" y2="33"/>
-                <line x1="38" y1="9" x2="35.5" y2="11.5"/><line x1="16.5" y1="30.5" x2="14" y2="33"/>
+      <!-- KHUNG THỜI TIẾT -->
+      <div class="weather-box-hero">
+        <div class="w-part-1">
+          <div class="w-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9" cy="9" r="4.5" fill="#FACC15"/>
+              <g stroke="#FACC15" stroke-width="1.5" stroke-linecap="round">
+                <line x1="9" y1="2" x2="9" y2="3.5"/><line x1="9" y1="14.5" x2="9" y2="16"/>
+                <line x1="2" y1="9" x2="3.5" y2="9"/><line x1="14.5" y1="9" x2="16" y2="9"/>
+                <line x1="4" y1="4" x2="5.2" y2="5.2"/><line x1="12.8" y1="12.8" x2="14" y2="14"/>
               </g>
-              <path d="M22 48h28a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 25.5 23 9.5 9.5 0 0 0 22 48z" fill="url(#cloudGrad)"/>
-              <defs>
-                <linearGradient id="cloudGrad" x1="35" y1="18" x2="35" y2="48" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBD5E1"/>
-                </linearGradient>
-              </defs>
+              <path d="M10 18H17.5C19.4 18 21 16.4 21 14.5C21 12.6 19.4 11 17.5 11C17.2 11 16.8 11.1 16.5 11.2C15.8 9.3 14 8 12 8C9.5 8 7.5 9.8 7.1 12.2C5.3 12.6 4 14.2 4 16C4 17.1 4.9 18 6 18H10Z" fill="#E2E8F0"/>
             </svg>
           </div>
-          <div>
+          <div class="w-text-stack">
             <div class="weather-temp" id="weatherTemp">28°C</div>
             <div class="weather-cond" id="weatherCond">Có mây</div>
-            <div class="weather-location">
-              <span class="meta-icon">
-                <svg width="13" height="15" viewBox="0 0 16 18" fill="#A9C8FF">
-                  <path d="M8 0.5A5.8 5.8 0 0 0 2.2 6.3c0 4.3 5.8 11.2 5.8 11.2s5.8-6.9 5.8-11.2A5.8 5.8 0 0 0 8 0.5zm0 8a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
-                </svg>
-              </span>
+            <div class="loc-row">
+              <svg width="8" height="10" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 0.5C2.5 0.5 0.5 2.5 0.5 5C0.5 8.5 5 11.5 5 11.5C5 11.5 9.5 8.5 9.5 5C9.5 2.5 7.5 0.5 5 0.5ZM5 7C3.9 7 3 6.1 3 5C3 3.9 3.9 3 5 3C6.1 3 7 3.9 7 5C7 6.1 6.1 7 5 7Z" fill="#A3A3C2"/>
+              </svg>
               <span class="loc-text" id="locationText">Đang định vị...</span>
             </div>
           </div>
         </div>
 
-        <div class="weather-divider"></div>
+        <div class="w-divider"></div>
 
-        <div class="weather-meta">
-
-          <div class="meta-row">
-            <span class="meta-icon">
-              <svg width="13" height="14" viewBox="0 0 16 16" fill="none" stroke="#E4E4EC" stroke-width="1.5">
-                <rect x="2" y="3" width="12" height="11" rx="2"/><line x1="2" y1="6.5" x2="14" y2="6.5"/>
-                <line x1="5.5" y1="1.5" x2="5.5" y2="4"/><line x1="10.5" y1="1.5" x2="10.5" y2="4"/>
-              </svg>
-            </span>
+        <div class="w-part-2">
+          <div class="meta-item">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#E2E2EC" stroke-width="1.5">
+              <rect x="2" y="3" width="12" height="11" rx="2"/><line x1="2" y1="6.5" x2="14" y2="6.5"/>
+              <line x1="5.5" y1="1.5" x2="5.5" y2="4"/><line x1="10.5" y1="1.5" x2="10.5" y2="4"/>
+            </svg>
             <span id="dateText">--/--/----</span>
           </div>
-          <div class="meta-row">
-            <span class="meta-icon">
-              <svg width="12" height="15" viewBox="0 0 14 18" fill="#E4E4EC">
-                <path d="M7 1C7 1 1.5 7.8 1.5 12a5.5 5.5 0 0 0 11 0C12.5 7.8 7 1 7 1z"/>
-              </svg>
-            </span>
+          <div class="meta-item">
+            <svg width="11" height="12" viewBox="0 0 14 16" fill="#E2E2EC">
+              <path d="M7 1C7 1 2 7 2 10.5C2 13.5 4.2 15 7 15C9.8 15 12 13.5 12 10.5C12 7 7 1 7 1Z"/>
+            </svg>
             <span id="outdoorHumText">Độ ẩm: 72%</span>
           </div>
         </div>
 
-        <div class="weather-divider weather-divider-clock"></div>
-        <div class="clock-box" title="Thời gian thực">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E4EC" stroke-width="2">
+        <div class="w-divider"></div>
+
+        <div class="w-part-3" title="Thời gian thực">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"></circle>
             <polyline points="12 7 12 12 15.5 14"></polyline>
           </svg>
@@ -668,18 +387,20 @@
         </div>
       </div>
 
+      <!-- LƯỚI 8 RELAY -->
       <div class="relay-grid" id="relayGrid"></div>
 
+      <!-- NÚT BẬT/TẮT TẤT CẢ -->
       <button class="master-btn" id="masterBtn" onclick="toggleAllDevices()">
-        <span style="width:18px;"></span>
+        <span style="width:16px;"></span>
         <span class="master-btn-center">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
             <line x1="12" y1="2" x2="12" y2="12"></line>
           </svg>
           <span id="masterBtnText">Tắt tất cả thiết bị</span>
         </span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
       </button>
@@ -777,27 +498,27 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('home', this)">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"></path>
       </svg>
       <span>Trang chủ</span>
     </button>
     <button class="nav-btn" onclick="switchTab('timer', this)">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
         <line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
       </svg>
       <span>Hẹn giờ</span>
     </button>
     <button class="nav-btn" onclick="switchTab('settings', this)">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
       </svg>
       <span>Cài đặt</span>
     </button>
     <button class="nav-btn" onclick="switchTab('profile', this)">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path>
       </svg>
       <span>Cá nhân</span>
@@ -938,24 +659,26 @@
 
     function updateDeviceStatusUI(isOnline) {
       const box = document.getElementById("wifiIndicator");
-      const halo = document.getElementById("ledHalo");
-      const rays = document.getElementById("ledRays");
-      const ring = document.getElementById("ledRing");
+      const svg = document.getElementById("wifiLedSvg");
       const txt = document.getElementById("wifiLedText");
 
       if (isOnline) {
         box.classList.remove("offline");
-        halo.setAttribute("fill", "url(#ledGlowGreen)");
-        rays.setAttribute("stroke", "#22E53B");
-        ring.setAttribute("fill", "#16A34A");
-        ring.setAttribute("stroke", "#86EFAC");
+        box.classList.add("online");
+        svg.innerHTML = `
+          <circle cx="12" cy="12" r="5" fill="#22C55E"/>
+          <circle cx="12" cy="12" r="8" stroke="#4ADE80" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6.5 6.5M17.5 17.5L19 19M19 5L17.5 6.5M6.5 17.5L5 19" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"/>
+        `;
         txt.innerHTML = "Kết nối<br>WiFi";
       } else {
+        box.classList.remove("online");
         box.classList.add("offline");
-        halo.setAttribute("fill", "url(#ledGlowWarn)");
-        rays.setAttribute("stroke", "#FACC15");
-        ring.setAttribute("fill", "#D97706");
-        ring.setAttribute("stroke", "#FDE047");
+        svg.innerHTML = `
+          <circle cx="12" cy="12" r="5" fill="#F59E0B"/>
+          <circle cx="12" cy="12" r="8" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6.5 6.5M17.5 17.5L19 19M19 5L17.5 6.5M6.5 17.5L5 19" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
+        `;
         txt.innerHTML = "Ngoại<br>tuyến";
       }
     }
