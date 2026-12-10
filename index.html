@@ -630,20 +630,13 @@
             <ellipse cx="34" cy="17.5" rx="18" ry="6" fill="${isOn ? '#FFFDF0' : '#4B505C'}"/>
           </svg>`;
         case 1:
-          return `<svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-            <defs><radialGradient id="bulbGlow" cx="50%" cy="42%" r="52%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="${isOn ? '0.9' : '0'}"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></radialGradient></defs>
-            ${isOn ? '<circle cx="26" cy="21" r="21" fill="url(#bulbGlow)"/>' : ''}
-            <path d="M26 5C17.2 5 10 12.2 10 21c0 5.8 3.1 10.9 7.8 13.7 1.4.8 2.2 2.3 2.2 3.9V40h12v-1.4c0-1.6.8-3.1 2.2-3.9C38.9 31.9 42 26.8 42 21 42 12.2 34.8 5 26 5z" fill="${isOn ? '#F8FAFC' : '#525663'}"/>
-            <ellipse cx="21" cy="16" rx="3.4" ry="6.2" transform="rotate(-18 21 16)" fill="#FFFFFF" opacity="${isOn ? '0.85' : '0.2'}"/>
-            <rect x="20.5" y="40" width="11" height="7" rx="2" fill="#9CA3AF"/>
-          </svg>`;
         case 2:
-          return `<svg width="68" height="48" viewBox="0 0 68 48" fill="none">
-            <path d="M13 13a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v12H13V13z" fill="#D1D5DB"/>
-            <line x1="34" y1="8" x2="34" y2="25" stroke="#9CA3AF" stroke-width="1.5"/>
-            <rect x="7" y="18" width="8.5" height="15" rx="3.5" fill="#E5E7EB"/><rect x="52.5" y="18" width="8.5" height="15" rx="3.5" fill="#E5E7EB"/>
-            <rect x="14" y="24" width="40" height="9" rx="3" fill="#F3F4F6"/>
-            <rect x="14" y="33" width="3.5" height="7" rx="1.2" fill="#D97706"/><rect x="50.5" y="33" width="3.5" height="7" rx="1.2" fill="#D97706"/>
+          return `<svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+            <defs><radialGradient id="bulbGlow_${idx}" cx="50%" cy="42%" r="52%"><stop offset="0%" stop-color="#FEF08A" stop-opacity="${isOn ? '0.95' : '0'}"/><stop offset="55%" stop-color="#FACC15" stop-opacity="${isOn ? '0.45' : '0'}"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></radialGradient></defs>
+            ${isOn ? `<circle cx="26" cy="21" r="21" fill="url(#bulbGlow_${idx})"/>` : ''}
+            <path d="M26 5C17.2 5 10 12.2 10 21c0 5.8 3.1 10.9 7.8 13.7 1.4.8 2.2 2.3 2.2 3.9V40h12v-1.4c0-1.6.8-3.1 2.2-3.9C38.9 31.9 42 26.8 42 21 42 12.2 34.8 5 26 5z" fill="${isOn ? '#FACC15' : '#525663'}"/>
+            <ellipse cx="21" cy="16" rx="3.4" ry="6.2" transform="rotate(-18 21 16)" fill="#FEF9C3" opacity="${isOn ? '0.85' : '0.2'}"/>
+            <rect x="20.5" y="40" width="11" height="7" rx="2" fill="#9CA3AF"/>
           </svg>`;
         case 3:
           return `<svg width="54" height="54" viewBox="0 0 54 54" fill="none">
